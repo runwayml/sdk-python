@@ -155,6 +155,13 @@ class Input(TypedDict, total=False):
     applies.
     """
 
+    hdr: bool
+    """Request 10-bit HDR output.
+
+    Only HDR-capable models are eligible; use 1080p or 4k resolution. Additional
+    charges apply.
+    """
+
     keyframes: Iterable[InputKeyframe]
     """Timed guidance images for video restyle.
 

@@ -1749,9 +1749,18 @@ class TextToImageResource(SyncAPIResource):
             "2496:1664",
             "1664:2496",
             "3136:1344",
+            "2880:2880",
+            "3264:2448",
+            "2448:3264",
+            "3840:2160",
+            "2160:3840",
+            "3504:2336",
+            "2336:3504",
+            "4368:1872",
             "auto_1k",
             "auto_1.5k",
             "auto_2k",
+            "auto_4k",
         ],
         background: Literal["transparent", "opaque"] | Omit = omit,
         output_count: int | Omit = omit,
@@ -1771,8 +1780,9 @@ class TextToImageResource(SyncAPIResource):
           prompt_text: A description of the image you want to generate.
 
           ratio: The resolution of the output image, expressed as `<width>:<height>`. Use
-              `auto_1k`, `auto_1.5k` or `auto_2k` to let the model pick the aspect ratio at a
-              fixed resolution tier.
+              `auto_1k`, `auto_1.5k`, `auto_2k` or `auto_4k` to let the model pick the aspect
+              ratio at a fixed resolution tier. With `auto_4k`, the output takes the 4K aspect
+              ratio nearest to the first reference image, or 1:1 without reference images.
 
           background: Whether the image has a transparent or an opaque background. A transparent
               background needs the png output format. Omit to let the model decide from the
@@ -1986,6 +1996,114 @@ class TextToImageResource(SyncAPIResource):
         """
         ...
 
+    @overload
+    def create(
+        self,
+        *,
+        model: Literal["ideogram_4_6"],
+        prompt_text: str,
+        background: Literal["transparent", "opaque"] | Omit = omit,
+        context_window: str | Omit = omit,
+        magic_prompt: Literal["auto", "on", "off"] | Omit = omit,
+        mask_uri: str | Omit = omit,
+        output_count: int | Omit = omit,
+        precise_edit: bool | Omit = omit,
+        quality: Literal["very_low", "low", "medium", "high"] | Omit = omit,
+        ratio: Literal[
+            "auto",
+            "2048:2048",
+            "2560:1440",
+            "1440:2560",
+            "2304:1728",
+            "1728:2304",
+            "2496:1664",
+            "1664:2496",
+            "2240:1792",
+            "1792:2240",
+            "2880:1440",
+            "1440:2880",
+            "4096:4096",
+            "4096:2304",
+            "2304:4096",
+            "4096:3072",
+            "3072:4096",
+            "3840:2560",
+            "2560:3840",
+            "3840:3072",
+            "3072:3840",
+            "4096:2048",
+            "2048:4096",
+        ]
+        | Omit = omit,
+        reference_images: Iterable[text_to_image_create_params.Ideogram4_6ReferenceImage] | Omit = omit,
+        seed: int | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> TextToImageCreateResponse:
+        """
+        This endpoint will start a new task to generate images from text and/or image(s)
+
+        Args:
+          prompt_text: Describe the image to generate, or the changes to make to the first reference
+              image.
+
+          background: Use `transparent` to return a PNG with an alpha channel, or `opaque` for a solid
+              background. Omit it to let the model decide. Not available with `maskUri` or
+              `preciseEdit`.
+
+          context_window: Precise-edit region: `none`, `auto` (requires `maskUri`), or
+              `top,left,bottom,right` in original-image pixels, with exclusive maximum edges.
+              A manual region preserves full resolution and all pixels outside it. All masked
+              edit pixels must lie inside a manual region. Requires edit-window access.
+
+          magic_prompt: Whether Ideogram rewrites the prompt to add detail before generating. Defaults
+              to `auto`. Only `auto` is available with reference images.
+
+          mask_uri: A HTTPS URL, Runway upload URI, or base64 data URI (e.g.
+              `data:image/png;base64,...`, up to 5MB) containing an encoded image. See
+              [our docs](/assets/inputs#images) on image inputs for more information.
+
+          output_count: The number of images to generate. Increasing this number will affect the number
+              of credits consumed by the generation.
+
+          precise_edit: When true, change part of the first reference image and keep its size. Requires
+              at least one reference image, which may be up to 64 megapixels. Whole-image
+              edits above 4,194,304 pixels are scaled down. Set `contextWindow` to edit a
+              region at full source resolution.
+
+          quality: How much rendering effort the model spends on each image. Defaults to `medium`.
+              Credits per image at 2K / 4K: `very_low` 1 (2K only), `low` 3 / 6, `medium` 6 /
+              12, `high` 10 / 20. With reference images or `preciseEdit`: `medium` 6 / 20,
+              `high` 22 / 60. Edits that keep the source size are billed at 4K when the source
+              is larger than 2048×2048 pixels.
+
+          ratio: The resolution of the output image, expressed as `<width>:<height>`. Omit it or
+              use `auto` to let the model choose a size around 2K. `4096:4096`, `4096:2304`,
+              `2304:4096`, `4096:3072`, `3072:4096`, `3840:2560`, `2560:3840`, `3840:3072`,
+              `3072:3840`, `4096:2048`, `2048:4096` are 4K and billed at the 4K price. Not
+              available with `maskUri` or `preciseEdit`, which keep the size of the first
+              reference image.
+
+          reference_images: Up to 5 images. The first image is the one being edited and the rest are
+              references.
+
+          seed: A fixed seed reproduces the same result for the same request. Omit it for a
+              random seed.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        ...
+
     @required_args(
         ["model", "prompt_text", "ratio", "reference_images"],
         ["model", "prompt_text", "ratio"],
@@ -2022,7 +2140,8 @@ class TextToImageResource(SyncAPIResource):
         | Literal["seedream5.5"]
         | Literal["seedream5.5_layers"]
         | Literal["minimax_h3_image"]
-        | Literal["gemini_2.5_flash"],
+        | Literal["gemini_2.5_flash"]
+        | Literal["ideogram_4_6"],
         prompt_text: str | Omit = omit,
         ratio: Literal[
             "1024:1024",
@@ -2436,9 +2555,18 @@ class TextToImageResource(SyncAPIResource):
             "2496:1664",
             "1664:2496",
             "3136:1344",
+            "2880:2880",
+            "3264:2448",
+            "2448:3264",
+            "3840:2160",
+            "2160:3840",
+            "3504:2336",
+            "2336:3504",
+            "4368:1872",
             "auto_1k",
             "auto_1.5k",
             "auto_2k",
+            "auto_4k",
         ]
         | Literal[
             "1024:1024",
@@ -2502,6 +2630,31 @@ class TextToImageResource(SyncAPIResource):
             "896:1152",
             "1152:896",
         ]
+        | Literal[
+            "auto",
+            "2048:2048",
+            "2560:1440",
+            "1440:2560",
+            "2304:1728",
+            "1728:2304",
+            "2496:1664",
+            "1664:2496",
+            "2240:1792",
+            "1792:2240",
+            "2880:1440",
+            "1440:2880",
+            "4096:4096",
+            "4096:2304",
+            "2304:4096",
+            "4096:3072",
+            "3072:4096",
+            "3840:2560",
+            "2560:3840",
+            "3840:3072",
+            "3072:3840",
+            "4096:2048",
+            "2048:4096",
+        ]
         | Omit = omit,
         reference_images: Iterable[text_to_image_create_params.Gen4ImageTurboReferenceImage]
         | Iterable[text_to_image_create_params.Gen4ImageReferenceImage]
@@ -2529,6 +2682,7 @@ class TextToImageResource(SyncAPIResource):
         | Iterable[text_to_image_create_params.Seedream5_5LayersReferenceImage]
         | Iterable[text_to_image_create_params.MinimaxH3ImageReferenceImage]
         | Iterable[text_to_image_create_params.Gemini2_5FlashReferenceImage]
+        | Iterable[text_to_image_create_params.Ideogram4_6ReferenceImage]
         | Omit = omit,
         content_moderation: text_to_image_create_params.Gen4ImageTurboContentModeration
         | text_to_image_create_params.Gen4ImageContentModeration
@@ -2565,6 +2719,7 @@ class TextToImageResource(SyncAPIResource):
         resolution: Literal["auto", "1k", "1.5k", "2k"] | Omit = omit,
         max_images: int | Omit = omit,
         highspeed: bool | Omit = omit,
+        magic_prompt: Literal["auto", "on", "off"] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -2601,6 +2756,7 @@ class TextToImageResource(SyncAPIResource):
                     "resolution": resolution,
                     "max_images": max_images,
                     "highspeed": highspeed,
+                    "magic_prompt": magic_prompt,
                 },
                 text_to_image_create_params.TextToImageCreateParams,
             ),
@@ -4330,9 +4486,18 @@ class AsyncTextToImageResource(AsyncAPIResource):
             "2496:1664",
             "1664:2496",
             "3136:1344",
+            "2880:2880",
+            "3264:2448",
+            "2448:3264",
+            "3840:2160",
+            "2160:3840",
+            "3504:2336",
+            "2336:3504",
+            "4368:1872",
             "auto_1k",
             "auto_1.5k",
             "auto_2k",
+            "auto_4k",
         ],
         background: Literal["transparent", "opaque"] | Omit = omit,
         output_count: int | Omit = omit,
@@ -4352,8 +4517,9 @@ class AsyncTextToImageResource(AsyncAPIResource):
           prompt_text: A description of the image you want to generate.
 
           ratio: The resolution of the output image, expressed as `<width>:<height>`. Use
-              `auto_1k`, `auto_1.5k` or `auto_2k` to let the model pick the aspect ratio at a
-              fixed resolution tier.
+              `auto_1k`, `auto_1.5k`, `auto_2k` or `auto_4k` to let the model pick the aspect
+              ratio at a fixed resolution tier. With `auto_4k`, the output takes the 4K aspect
+              ratio nearest to the first reference image, or 1:1 without reference images.
 
           background: Whether the image has a transparent or an opaque background. A transparent
               background needs the png output format. Omit to let the model decide from the
@@ -4567,6 +4733,114 @@ class AsyncTextToImageResource(AsyncAPIResource):
         """
         ...
 
+    @overload
+    async def create(
+        self,
+        *,
+        model: Literal["ideogram_4_6"],
+        prompt_text: str,
+        background: Literal["transparent", "opaque"] | Omit = omit,
+        context_window: str | Omit = omit,
+        magic_prompt: Literal["auto", "on", "off"] | Omit = omit,
+        mask_uri: str | Omit = omit,
+        output_count: int | Omit = omit,
+        precise_edit: bool | Omit = omit,
+        quality: Literal["very_low", "low", "medium", "high"] | Omit = omit,
+        ratio: Literal[
+            "auto",
+            "2048:2048",
+            "2560:1440",
+            "1440:2560",
+            "2304:1728",
+            "1728:2304",
+            "2496:1664",
+            "1664:2496",
+            "2240:1792",
+            "1792:2240",
+            "2880:1440",
+            "1440:2880",
+            "4096:4096",
+            "4096:2304",
+            "2304:4096",
+            "4096:3072",
+            "3072:4096",
+            "3840:2560",
+            "2560:3840",
+            "3840:3072",
+            "3072:3840",
+            "4096:2048",
+            "2048:4096",
+        ]
+        | Omit = omit,
+        reference_images: Iterable[text_to_image_create_params.Ideogram4_6ReferenceImage] | Omit = omit,
+        seed: int | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> TextToImageCreateResponse:
+        """
+        This endpoint will start a new task to generate images from text and/or image(s)
+
+        Args:
+          prompt_text: Describe the image to generate, or the changes to make to the first reference
+              image.
+
+          background: Use `transparent` to return a PNG with an alpha channel, or `opaque` for a solid
+              background. Omit it to let the model decide. Not available with `maskUri` or
+              `preciseEdit`.
+
+          context_window: Precise-edit region: `none`, `auto` (requires `maskUri`), or
+              `top,left,bottom,right` in original-image pixels, with exclusive maximum edges.
+              A manual region preserves full resolution and all pixels outside it. All masked
+              edit pixels must lie inside a manual region. Requires edit-window access.
+
+          magic_prompt: Whether Ideogram rewrites the prompt to add detail before generating. Defaults
+              to `auto`. Only `auto` is available with reference images.
+
+          mask_uri: A HTTPS URL, Runway upload URI, or base64 data URI (e.g.
+              `data:image/png;base64,...`, up to 5MB) containing an encoded image. See
+              [our docs](/assets/inputs#images) on image inputs for more information.
+
+          output_count: The number of images to generate. Increasing this number will affect the number
+              of credits consumed by the generation.
+
+          precise_edit: When true, change part of the first reference image and keep its size. Requires
+              at least one reference image, which may be up to 64 megapixels. Whole-image
+              edits above 4,194,304 pixels are scaled down. Set `contextWindow` to edit a
+              region at full source resolution.
+
+          quality: How much rendering effort the model spends on each image. Defaults to `medium`.
+              Credits per image at 2K / 4K: `very_low` 1 (2K only), `low` 3 / 6, `medium` 6 /
+              12, `high` 10 / 20. With reference images or `preciseEdit`: `medium` 6 / 20,
+              `high` 22 / 60. Edits that keep the source size are billed at 4K when the source
+              is larger than 2048×2048 pixels.
+
+          ratio: The resolution of the output image, expressed as `<width>:<height>`. Omit it or
+              use `auto` to let the model choose a size around 2K. `4096:4096`, `4096:2304`,
+              `2304:4096`, `4096:3072`, `3072:4096`, `3840:2560`, `2560:3840`, `3840:3072`,
+              `3072:3840`, `4096:2048`, `2048:4096` are 4K and billed at the 4K price. Not
+              available with `maskUri` or `preciseEdit`, which keep the size of the first
+              reference image.
+
+          reference_images: Up to 5 images. The first image is the one being edited and the rest are
+              references.
+
+          seed: A fixed seed reproduces the same result for the same request. Omit it for a
+              random seed.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        ...
+
     @required_args(
         ["model", "prompt_text", "ratio", "reference_images"],
         ["model", "prompt_text", "ratio"],
@@ -4603,7 +4877,8 @@ class AsyncTextToImageResource(AsyncAPIResource):
         | Literal["seedream5.5"]
         | Literal["seedream5.5_layers"]
         | Literal["minimax_h3_image"]
-        | Literal["gemini_2.5_flash"],
+        | Literal["gemini_2.5_flash"]
+        | Literal["ideogram_4_6"],
         prompt_text: str | Omit = omit,
         ratio: Literal[
             "1024:1024",
@@ -5017,9 +5292,18 @@ class AsyncTextToImageResource(AsyncAPIResource):
             "2496:1664",
             "1664:2496",
             "3136:1344",
+            "2880:2880",
+            "3264:2448",
+            "2448:3264",
+            "3840:2160",
+            "2160:3840",
+            "3504:2336",
+            "2336:3504",
+            "4368:1872",
             "auto_1k",
             "auto_1.5k",
             "auto_2k",
+            "auto_4k",
         ]
         | Literal[
             "1024:1024",
@@ -5083,6 +5367,31 @@ class AsyncTextToImageResource(AsyncAPIResource):
             "896:1152",
             "1152:896",
         ]
+        | Literal[
+            "auto",
+            "2048:2048",
+            "2560:1440",
+            "1440:2560",
+            "2304:1728",
+            "1728:2304",
+            "2496:1664",
+            "1664:2496",
+            "2240:1792",
+            "1792:2240",
+            "2880:1440",
+            "1440:2880",
+            "4096:4096",
+            "4096:2304",
+            "2304:4096",
+            "4096:3072",
+            "3072:4096",
+            "3840:2560",
+            "2560:3840",
+            "3840:3072",
+            "3072:3840",
+            "4096:2048",
+            "2048:4096",
+        ]
         | Omit = omit,
         reference_images: Iterable[text_to_image_create_params.Gen4ImageTurboReferenceImage]
         | Iterable[text_to_image_create_params.Gen4ImageReferenceImage]
@@ -5110,6 +5419,7 @@ class AsyncTextToImageResource(AsyncAPIResource):
         | Iterable[text_to_image_create_params.Seedream5_5LayersReferenceImage]
         | Iterable[text_to_image_create_params.MinimaxH3ImageReferenceImage]
         | Iterable[text_to_image_create_params.Gemini2_5FlashReferenceImage]
+        | Iterable[text_to_image_create_params.Ideogram4_6ReferenceImage]
         | Omit = omit,
         content_moderation: text_to_image_create_params.Gen4ImageTurboContentModeration
         | text_to_image_create_params.Gen4ImageContentModeration
@@ -5146,6 +5456,7 @@ class AsyncTextToImageResource(AsyncAPIResource):
         resolution: Literal["auto", "1k", "1.5k", "2k"] | Omit = omit,
         max_images: int | Omit = omit,
         highspeed: bool | Omit = omit,
+        magic_prompt: Literal["auto", "on", "off"] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -5182,6 +5493,7 @@ class AsyncTextToImageResource(AsyncAPIResource):
                     "resolution": resolution,
                     "max_images": max_images,
                     "highspeed": highspeed,
+                    "magic_prompt": magic_prompt,
                 },
                 text_to_image_create_params.TextToImageCreateParams,
             ),

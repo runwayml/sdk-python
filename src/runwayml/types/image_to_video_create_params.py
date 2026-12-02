@@ -1885,10 +1885,17 @@ class Kling4(TypedDict, total=False):
     duration: int
     """The duration of the output video in seconds."""
 
+    hdr: bool
+    """Generate 10-bit HDR output.
+
+    Requires a 1080p or 4K ratio. Additional charges apply per output second.
+    Defaults to false.
+    """
+
     prompt_text: Annotated[str, PropertyInfo(alias="promptText")]
     """A text prompt describing what should happen in the video."""
 
-    ratio: Literal["auto_720p", "auto_1080p"]
+    ratio: Literal["auto_720p", "auto_1080p", "auto_4k"]
     """Output quality tier. The video keeps the input media framing."""
 
     references: Iterable[Kling4Reference]

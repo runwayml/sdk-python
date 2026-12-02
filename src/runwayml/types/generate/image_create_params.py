@@ -83,5 +83,6 @@ class Input(TypedDict, total=False):
     seed: int
     """A seed for reproducible generation.
 
-    Only gen4_image and gen4_image_turbo accept this field.
+    Models that do not accept a seed, or whose seed range does not include this
+    value, are excluded.
     """
