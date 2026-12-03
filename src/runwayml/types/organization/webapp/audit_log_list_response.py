@@ -28,6 +28,10 @@ class Metadata(BaseModel):
 
     ad_review_request_id: Optional[str] = FieldInfo(alias="Ad review request ID", default=None)
 
+    ad_revision_id: Optional[str] = FieldInfo(alias="Ad revision ID", default=None)
+
+    ad_revision_number: Optional[str] = FieldInfo(alias="Ad revision number", default=None)
+
     ad_sync_end_date: Optional[str] = FieldInfo(alias="Ad sync end date", default=None)
 
     ad_sync_run_id: Optional[str] = FieldInfo(alias="Ad sync run ID", default=None)
@@ -96,6 +100,10 @@ class Metadata(BaseModel):
 
     connector: Optional[str] = FieldInfo(alias="Connector", default=None)
 
+    contract_end: Optional[str] = FieldInfo(alias="Contract end", default=None)
+
+    contract_start: Optional[str] = FieldInfo(alias="Contract start", default=None)
+
     creatives_cancelled: Optional[float] = FieldInfo(alias="Creatives cancelled", default=None)
 
     creatives_queued: Optional[float] = FieldInfo(alias="Creatives queued", default=None)
@@ -124,6 +132,8 @@ class Metadata(BaseModel):
 
     files_moved: Optional[float] = FieldInfo(alias="Files moved", default=None)
 
+    from_workspace: Optional[str] = FieldInfo(alias="From workspace", default=None)
+
     from_workspace_id: Optional[float] = FieldInfo(alias="From workspace ID", default=None)
 
     group_name: Optional[str] = FieldInfo(alias="Group name", default=None)
@@ -151,6 +161,8 @@ class Metadata(BaseModel):
     method: Optional[str] = FieldInfo(alias="Method", default=None)
 
     model: Optional[str] = FieldInfo(alias="Model", default=None)
+
+    models_changed: Optional[List[str]] = FieldInfo(alias="Models changed", default=None)
 
     new_email: Optional[str] = FieldInfo(alias="New email", default=None)
 
@@ -181,6 +193,8 @@ class Metadata(BaseModel):
     previous_project_credit_cap: Optional[float] = FieldInfo(alias="Previous project credit cap", default=None)
 
     previous_role: Optional[str] = FieldInfo(alias="Previous role", default=None)
+
+    previous_spend_cap: Optional[float] = FieldInfo(alias="Previous spend cap", default=None)
 
     previous_text: Optional[str] = FieldInfo(alias="Previous text", default=None)
 
@@ -244,6 +258,8 @@ class Metadata(BaseModel):
 
     spend_cap_change: Optional[float] = FieldInfo(alias="Spend cap change", default=None)
 
+    spend_cap_used: Optional[float] = FieldInfo(alias="Spend cap used", default=None)
+
     status_after: Optional[str] = FieldInfo(alias="Status after", default=None)
 
     status_before: Optional[str] = FieldInfo(alias="Status before", default=None)
@@ -257,6 +273,8 @@ class Metadata(BaseModel):
     target_member: Optional[str] = FieldInfo(alias="Target member", default=None)
 
     task_id: Optional[str] = FieldInfo(alias="Task ID", default=None)
+
+    to_workspace: Optional[str] = FieldInfo(alias="To workspace", default=None)
 
     to_workspace_id: Optional[float] = FieldInfo(alias="To workspace ID", default=None)
 
@@ -282,6 +300,7 @@ class Metadata(BaseModel):
 class AuditLogListResponse(BaseModel):
     action: Literal[
         "AgentArtifactCommentCreated",
+        "AgentArtifactCommentDeleted",
         "AgentArtifactCreated",
         "AgentArtifactVersionSaved",
         "AgentArtifactSessionAttached",
@@ -389,6 +408,7 @@ class AuditLogListResponse(BaseModel):
         "AdCreativeApprovalRevoked",
         "AdCreativeArchived",
         "AdCreativeUnarchived",
+        "AdCreativeCopyUpdated",
         "AdPublishBatchQueued",
         "AdPublishBatchCancelled",
         "AdPublishBatchRetried",
@@ -417,6 +437,8 @@ class AuditLogListResponse(BaseModel):
         "EnterpriseSpendCapEnforcementUpdated",
         "OnboardingBonusGranted",
         "PromotionCreditsGranted",
+        "CreditsGranted",
+        "SpendCapAmountChanged",
         "AwsMarketplaceEnterpriseSubscriptionLinked",
     ]
     """The action performed."""

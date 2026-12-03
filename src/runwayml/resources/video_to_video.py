@@ -765,6 +765,7 @@ class VideoToVideoResource(SyncAPIResource):
         prompt_text: str,
         video_uri: str,
         duration: int | Omit = omit,
+        hdr: bool | Omit = omit,
         prompt_image: Union[str, Iterable[object]] | Omit = omit,
         ratio: Literal[
             "1280:720",
@@ -775,8 +776,13 @@ class VideoToVideoResource(SyncAPIResource):
             "1080:1920",
             "1440:1440",
             "2200:940",
+            "3840:2160",
+            "2160:3840",
+            "2880:2880",
+            "4396:1884",
             "auto_720p",
             "auto_1080p",
+            "auto_4k",
         ]
         | Omit = omit,
         references: Iterable[video_to_video_create_params.Kling4Reference] | Omit = omit,
@@ -800,11 +806,14 @@ class VideoToVideoResource(SyncAPIResource):
 
           duration: The duration of the edited video in seconds.
 
+          hdr: Generate 10-bit HDR output. Requires a 1080p or 4K ratio. Additional charges
+              apply per output second. Defaults to false.
+
           prompt_image: Optional first, middle, and last frames guiding the edit. Middle or last frames
               can be provided without a first frame.
 
           ratio: The target output size. Use a pixel ratio such as `1280:720` or `auto_720p` /
-              `auto_1080p` for adaptive framing.
+              `auto_1080p` / `auto_4k` for adaptive framing.
 
           references: Images of characters, objects or styles to use in the video. Up to 10 images in
               total, frames included.
@@ -1204,8 +1213,13 @@ class VideoToVideoResource(SyncAPIResource):
             "1080:1920",
             "1440:1440",
             "2200:940",
+            "3840:2160",
+            "2160:3840",
+            "2880:2880",
+            "4396:1884",
             "auto_720p",
             "auto_1080p",
+            "auto_4k",
         ]
         | Literal["1280:720", "720:1280", "960:960", "1464:628", "auto_720p", "940:940", "1460:624"]
         | Literal["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"]
@@ -1277,6 +1291,7 @@ class VideoToVideoResource(SyncAPIResource):
         bitrate: Literal["standard", "high"] | Omit = omit,
         mode: Literal["reference", "extend", "edit"] | Omit = omit,
         draft: bool | Omit = omit,
+        hdr: bool | Omit = omit,
         prompt_image: Union[str, Iterable[object]] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -1310,6 +1325,7 @@ class VideoToVideoResource(SyncAPIResource):
                     "bitrate": bitrate,
                     "mode": mode,
                     "draft": draft,
+                    "hdr": hdr,
                     "prompt_image": prompt_image,
                 },
                 video_to_video_create_params.VideoToVideoCreateParams,
@@ -2056,6 +2072,7 @@ class AsyncVideoToVideoResource(AsyncAPIResource):
         prompt_text: str,
         video_uri: str,
         duration: int | Omit = omit,
+        hdr: bool | Omit = omit,
         prompt_image: Union[str, Iterable[object]] | Omit = omit,
         ratio: Literal[
             "1280:720",
@@ -2066,8 +2083,13 @@ class AsyncVideoToVideoResource(AsyncAPIResource):
             "1080:1920",
             "1440:1440",
             "2200:940",
+            "3840:2160",
+            "2160:3840",
+            "2880:2880",
+            "4396:1884",
             "auto_720p",
             "auto_1080p",
+            "auto_4k",
         ]
         | Omit = omit,
         references: Iterable[video_to_video_create_params.Kling4Reference] | Omit = omit,
@@ -2091,11 +2113,14 @@ class AsyncVideoToVideoResource(AsyncAPIResource):
 
           duration: The duration of the edited video in seconds.
 
+          hdr: Generate 10-bit HDR output. Requires a 1080p or 4K ratio. Additional charges
+              apply per output second. Defaults to false.
+
           prompt_image: Optional first, middle, and last frames guiding the edit. Middle or last frames
               can be provided without a first frame.
 
           ratio: The target output size. Use a pixel ratio such as `1280:720` or `auto_720p` /
-              `auto_1080p` for adaptive framing.
+              `auto_1080p` / `auto_4k` for adaptive framing.
 
           references: Images of characters, objects or styles to use in the video. Up to 10 images in
               total, frames included.
@@ -2495,8 +2520,13 @@ class AsyncVideoToVideoResource(AsyncAPIResource):
             "1080:1920",
             "1440:1440",
             "2200:940",
+            "3840:2160",
+            "2160:3840",
+            "2880:2880",
+            "4396:1884",
             "auto_720p",
             "auto_1080p",
+            "auto_4k",
         ]
         | Literal["1280:720", "720:1280", "960:960", "1464:628", "auto_720p", "940:940", "1460:624"]
         | Literal["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"]
@@ -2568,6 +2598,7 @@ class AsyncVideoToVideoResource(AsyncAPIResource):
         bitrate: Literal["standard", "high"] | Omit = omit,
         mode: Literal["reference", "extend", "edit"] | Omit = omit,
         draft: bool | Omit = omit,
+        hdr: bool | Omit = omit,
         prompt_image: Union[str, Iterable[object]] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -2601,6 +2632,7 @@ class AsyncVideoToVideoResource(AsyncAPIResource):
                     "bitrate": bitrate,
                     "mode": mode,
                     "draft": draft,
+                    "hdr": hdr,
                     "prompt_image": prompt_image,
                 },
                 video_to_video_create_params.VideoToVideoCreateParams,

@@ -16,10 +16,11 @@ class AuditLogListParams(TypedDict, total=False):
     """
     Restrict results to these audit log actions, as a comma-separated list of up to
     50 actions. Allowed values: `AgentArtifactCommentCreated`,
-    `AgentArtifactCreated`, `AgentArtifactVersionSaved`,
-    `AgentArtifactSessionAttached`, `AgentArtifactSessionDetached`, `UserLogin`,
-    `PasswordChanged`, `EmailChangeRequested`, `EmailChanged`, `UserRegistered`,
-    `UserAccountDeleted`, `WorkspaceCreated`, `WorkspaceDeleted`, `MemberInvited`,
+    `AgentArtifactCommentDeleted`, `AgentArtifactCreated`,
+    `AgentArtifactVersionSaved`, `AgentArtifactSessionAttached`,
+    `AgentArtifactSessionDetached`, `UserLogin`, `PasswordChanged`,
+    `EmailChangeRequested`, `EmailChanged`, `UserRegistered`, `UserAccountDeleted`,
+    `WorkspaceCreated`, `WorkspaceDeleted`, `MemberInvited`,
     `MemberInviteReminderSent`, `MemberRemoved`, `MemberRoleChanged`,
     `InviteAccepted`, `MemberJoinedViaDomain`, `TeamSettingsUpdated`,
     `InviteLinkToggled`, `UserGroupCreated`, `UserGroupUpdated`, `UserGroupDeleted`,
@@ -54,20 +55,21 @@ class AuditLogListParams(TypedDict, total=False):
     `AdConnectionDisconnected`, `AdWorkspaceOnboardingUpdated`,
     `AdCreativeReviewSubmitted`, `AdCreativeReviewCancelled`,
     `AdCreativeReviewDecided`, `AdCreativeApprovalRevoked`, `AdCreativeArchived`,
-    `AdCreativeUnarchived`, `AdPublishBatchQueued`, `AdPublishBatchCancelled`,
-    `AdPublishBatchRetried`, `AdStatusChanged`, `AdCampaignSetupDrafted`,
-    `AdCampaignSetupDiscarded`, `AdCampaignSetupConfirmed`,
-    `AdCampaignSetupCancelled`, `AdCampaignSetupRetried`,
-    `OrganizationSettingsUpdated`, `OrganizationDisabledModelsUpdated`,
-    `OrganizationAgentSandboxUpdated`, `OrganizationApiAccountReleased`,
-    `OrganizationApiAccountMemberInvited`,
+    `AdCreativeUnarchived`, `AdCreativeCopyUpdated`, `AdPublishBatchQueued`,
+    `AdPublishBatchCancelled`, `AdPublishBatchRetried`, `AdStatusChanged`,
+    `AdCampaignSetupDrafted`, `AdCampaignSetupDiscarded`,
+    `AdCampaignSetupConfirmed`, `AdCampaignSetupCancelled`,
+    `AdCampaignSetupRetried`, `OrganizationSettingsUpdated`,
+    `OrganizationDisabledModelsUpdated`, `OrganizationAgentSandboxUpdated`,
+    `OrganizationApiAccountReleased`, `OrganizationApiAccountMemberInvited`,
     `OrganizationApiAccountMemberRoleChanged`,
     `OrganizationApiAccountMemberRemoved`, `WorkspaceCountryLockUpdated`,
     `WorkspaceTagCreated`, `WorkspaceTagUpdated`, `WorkspaceTagDeleted`,
     `WorkspaceTagAssigned`, `WorkspaceTagUnassigned`, `MeteredBillingConfigUpdated`,
     `MeteredBillingRefillTriggered`, `MeteredBillingRetryTriggered`,
     `EnterpriseSpendCapEnforcementUpdated`, `OnboardingBonusGranted`,
-    `PromotionCreditsGranted`, `AwsMarketplaceEnterpriseSubscriptionLinked`.
+    `PromotionCreditsGranted`, `CreditsGranted`, `SpendCapAmountChanged`,
+    `AwsMarketplaceEnterpriseSubscriptionLinked`.
     """
 
     actor_emails: Annotated[str, PropertyInfo(alias="actorEmails")]

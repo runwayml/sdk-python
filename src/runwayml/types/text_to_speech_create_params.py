@@ -28,6 +28,10 @@ __all__ = [
     "ElevenV3Voice",
     "ElevenV3VoiceRunwayPreset",
     "ElevenV3VoiceCustom",
+    "ElevenV4Turbo",
+    "ElevenV4TurboVoice",
+    "ElevenV4TurboVoiceRunwayPreset",
+    "ElevenV4TurboVoiceCustom",
 ]
 
 
@@ -504,6 +508,141 @@ class ElevenV3VoiceCustom(TypedDict, total=False):
 
 ElevenV3Voice: TypeAlias = Union[ElevenV3VoiceRunwayPreset, ElevenV3VoiceCustom]
 
+
+class ElevenV4Turbo(TypedDict, total=False):
+    model: Required[Literal["eleven_v4_turbo"]]
+
+    prompt_text: Required[Annotated[str, PropertyInfo(alias="promptText")]]
+    """The text to convert to speech.
+
+    You can include expressive audio tags like [laughs], [whispers], or [pause] in
+    the script.
+    """
+
+    voice: Required[ElevenV4TurboVoice]
+    """The voice to use for the generated speech."""
+
+    language_code: Annotated[str, PropertyInfo(alias="languageCode")]
+    """Language code to enforce pronunciation, such as "en" or "pt".
+
+    A regional code such as "pt-BR" is read as its language.
+    """
+
+    next_text: Annotated[str, PropertyInfo(alias="nextText")]
+    """
+    Text that comes after this request, so the speech can lead into a later
+    generation.
+    """
+
+    previous_text: Annotated[str, PropertyInfo(alias="previousText")]
+    """
+    Text that comes before this request, so the speech can continue from an earlier
+    generation.
+    """
+
+    seed: int
+    """Optional seed for more consistent output.
+
+    The same seed and settings tend to sound alike, but it is not guaranteed.
+    """
+
+    similarity_boost: Annotated[float, PropertyInfo(alias="similarityBoost")]
+    """How closely the output tracks the original speaker."""
+
+    speed: float
+    """Speech speed multiplier.
+
+    Values below 1 slow the speech down, and values above 1 speed it up.
+    """
+
+    stability: float
+    """Voice stability.
+
+    Lower values allow broader emotional range; higher values are steadier.
+    """
+
+    style: float
+    """Style exaggeration. Higher values amplify the speaker style."""
+
+    use_speaker_boost: Annotated[bool, PropertyInfo(alias="useSpeakerBoost")]
+    """Boost similarity to the original speaker at a small latency cost."""
+
+
+class ElevenV4TurboVoiceRunwayPreset(TypedDict, total=False):
+    """A voice preset from the RunwayML API."""
+
+    preset_id: Required[
+        Annotated[
+            Literal[
+                "Maya",
+                "Arjun",
+                "Serene",
+                "Bernard",
+                "Billy",
+                "Mark",
+                "Clint",
+                "Mabel",
+                "Chad",
+                "Leslie",
+                "Eleanor",
+                "Elias",
+                "Elliot",
+                "Grungle",
+                "Brodie",
+                "Sandra",
+                "Kirk",
+                "Kylie",
+                "Lara",
+                "Lisa",
+                "Malachi",
+                "Marlene",
+                "Martin",
+                "Miriam",
+                "Monster",
+                "Paula",
+                "Pip",
+                "Rusty",
+                "Ragnar",
+                "Xylar",
+                "Maggie",
+                "Jack",
+                "Katie",
+                "Noah",
+                "James",
+                "Rina",
+                "Ella",
+                "Mariah",
+                "Frank",
+                "Claudia",
+                "Niki",
+                "Vincent",
+                "Kendrick",
+                "Myrna",
+                "Tom",
+                "Wanda",
+                "Benjamin",
+                "Kiana",
+                "Rachel",
+            ],
+            PropertyInfo(alias="presetId"),
+        ]
+    ]
+    """The preset voice ID to use for the generated speech."""
+
+    type: Required[Literal["runway-preset"]]
+
+
+class ElevenV4TurboVoiceCustom(TypedDict, total=False):
+    """A custom voice belonging to the authenticated organization."""
+
+    id: Required[str]
+    """The ID of a custom voice created via the Voices API."""
+
+    type: Required[Literal["custom"]]
+
+
+ElevenV4TurboVoice: TypeAlias = Union[ElevenV4TurboVoiceRunwayPreset, ElevenV4TurboVoiceCustom]
+
 TextToSpeechCreateParams: TypeAlias = Union[
-    SeedAudio, ElevenV4, Gemini3_8FlashTts, Gemini3_8FlashLiteTts, ElevenMultilingualV2, ElevenV3
+    SeedAudio, ElevenV4, Gemini3_8FlashTts, Gemini3_8FlashLiteTts, ElevenMultilingualV2, ElevenV3, ElevenV4Turbo
 ]

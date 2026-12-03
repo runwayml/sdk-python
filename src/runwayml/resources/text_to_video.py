@@ -1361,6 +1361,7 @@ class TextToVideoResource(SyncAPIResource):
         model: Literal["kling_4"],
         prompt_text: str,
         duration: int | Omit = omit,
+        hdr: bool | Omit = omit,
         ratio: Literal[
             "1280:720",
             "720:1280",
@@ -1370,8 +1371,13 @@ class TextToVideoResource(SyncAPIResource):
             "1080:1920",
             "1440:1440",
             "2200:940",
+            "3840:2160",
+            "2160:3840",
+            "2880:2880",
+            "4396:1884",
             "auto_720p",
             "auto_1080p",
+            "auto_4k",
         ]
         | Omit = omit,
         references: Iterable[text_to_video_create_params.Kling4Reference] | Omit = omit,
@@ -1391,8 +1397,11 @@ class TextToVideoResource(SyncAPIResource):
 
           duration: The duration of the output video in seconds.
 
+          hdr: Generate 10-bit HDR output. Requires a 1080p or 4K ratio. Additional charges
+              apply per output second. Defaults to false.
+
           ratio: The target output size. Use a pixel ratio such as `1280:720` or `auto_720p` /
-              `auto_1080p` for adaptive framing.
+              `auto_1080p` / `auto_4k` for adaptive framing.
 
           references: Images of characters, objects or styles to use in the video. Up to 10 images in
               total, frames included.
@@ -1824,8 +1833,13 @@ class TextToVideoResource(SyncAPIResource):
             "1080:1920",
             "1440:1440",
             "2200:940",
+            "3840:2160",
+            "2160:3840",
+            "2880:2880",
+            "4396:1884",
             "auto_720p",
             "auto_1080p",
+            "auto_4k",
         ]
         | Literal["1280:720", "720:1280", "960:960", "1464:628", "auto_720p", "940:940", "1460:624"]
         | Literal["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"]
@@ -1924,6 +1938,7 @@ class TextToVideoResource(SyncAPIResource):
         prompt_expansion_mode: Literal["disabled", "balanced", "quality"] | Omit = omit,
         draft: bool | Omit = omit,
         draft_task_id: str | Omit = omit,
+        hdr: bool | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -1955,6 +1970,7 @@ class TextToVideoResource(SyncAPIResource):
                     "prompt_expansion_mode": prompt_expansion_mode,
                     "draft": draft,
                     "draft_task_id": draft_task_id,
+                    "hdr": hdr,
                 },
                 text_to_video_create_params.TextToVideoCreateParams,
             ),
@@ -3296,6 +3312,7 @@ class AsyncTextToVideoResource(AsyncAPIResource):
         model: Literal["kling_4"],
         prompt_text: str,
         duration: int | Omit = omit,
+        hdr: bool | Omit = omit,
         ratio: Literal[
             "1280:720",
             "720:1280",
@@ -3305,8 +3322,13 @@ class AsyncTextToVideoResource(AsyncAPIResource):
             "1080:1920",
             "1440:1440",
             "2200:940",
+            "3840:2160",
+            "2160:3840",
+            "2880:2880",
+            "4396:1884",
             "auto_720p",
             "auto_1080p",
+            "auto_4k",
         ]
         | Omit = omit,
         references: Iterable[text_to_video_create_params.Kling4Reference] | Omit = omit,
@@ -3326,8 +3348,11 @@ class AsyncTextToVideoResource(AsyncAPIResource):
 
           duration: The duration of the output video in seconds.
 
+          hdr: Generate 10-bit HDR output. Requires a 1080p or 4K ratio. Additional charges
+              apply per output second. Defaults to false.
+
           ratio: The target output size. Use a pixel ratio such as `1280:720` or `auto_720p` /
-              `auto_1080p` for adaptive framing.
+              `auto_1080p` / `auto_4k` for adaptive framing.
 
           references: Images of characters, objects or styles to use in the video. Up to 10 images in
               total, frames included.
@@ -3759,8 +3784,13 @@ class AsyncTextToVideoResource(AsyncAPIResource):
             "1080:1920",
             "1440:1440",
             "2200:940",
+            "3840:2160",
+            "2160:3840",
+            "2880:2880",
+            "4396:1884",
             "auto_720p",
             "auto_1080p",
+            "auto_4k",
         ]
         | Literal["1280:720", "720:1280", "960:960", "1464:628", "auto_720p", "940:940", "1460:624"]
         | Literal["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"]
@@ -3859,6 +3889,7 @@ class AsyncTextToVideoResource(AsyncAPIResource):
         prompt_expansion_mode: Literal["disabled", "balanced", "quality"] | Omit = omit,
         draft: bool | Omit = omit,
         draft_task_id: str | Omit = omit,
+        hdr: bool | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -3890,6 +3921,7 @@ class AsyncTextToVideoResource(AsyncAPIResource):
                     "prompt_expansion_mode": prompt_expansion_mode,
                     "draft": draft,
                     "draft_task_id": draft_task_id,
+                    "hdr": hdr,
                 },
                 text_to_video_create_params.TextToVideoCreateParams,
             ),

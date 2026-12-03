@@ -34,6 +34,7 @@ class TestVideo:
                 "audio": True,
                 "content_moderation": {"public_figure_threshold": "auto"},
                 "duration": 2,
+                "hdr": True,
                 "keyframes": [
                     {
                         "seconds": 0,
@@ -114,6 +115,7 @@ class TestAsyncVideo:
                 "audio": True,
                 "content_moderation": {"public_figure_threshold": "auto"},
                 "duration": 2,
+                "hdr": True,
                 "keyframes": [
                     {
                         "seconds": 0,

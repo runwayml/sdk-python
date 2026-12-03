@@ -1433,8 +1433,9 @@ class ImageToVideoResource(SyncAPIResource):
         model: Literal["kling_4"],
         prompt_image: Union[str, Iterable[object]],
         duration: int | Omit = omit,
+        hdr: bool | Omit = omit,
         prompt_text: str | Omit = omit,
-        ratio: Literal["auto_720p", "auto_1080p"] | Omit = omit,
+        ratio: Literal["auto_720p", "auto_1080p", "auto_4k"] | Omit = omit,
         references: Iterable[image_to_video_create_params.Kling4Reference] | Omit = omit,
         reference_videos: Iterable[object] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -1452,6 +1453,9 @@ class ImageToVideoResource(SyncAPIResource):
               and last frames. The video follows the first frame’s aspect ratio.
 
           duration: The duration of the output video in seconds.
+
+          hdr: Generate 10-bit HDR output. Requires a 1080p or 4K ratio. Additional charges
+              apply per output second. Defaults to false.
 
           prompt_text: A text prompt describing what should happen in the video.
 
@@ -1878,7 +1882,7 @@ class ImageToVideoResource(SyncAPIResource):
             "2160:3840",
         ]
         | Literal["auto_480p", "auto_720p", "auto_1080p"]
-        | Literal["auto_720p", "auto_1080p"]
+        | Literal["auto_720p", "auto_1080p", "auto_4k"]
         | Literal["auto_720p"]
         | Literal[
             "992:432",
@@ -1960,6 +1964,7 @@ class ImageToVideoResource(SyncAPIResource):
         | Omit = omit,
         prompt_expansion_mode: Literal["disabled", "balanced", "quality"] | Omit = omit,
         draft: bool | Omit = omit,
+        hdr: bool | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -1991,6 +1996,7 @@ class ImageToVideoResource(SyncAPIResource):
                     "reference_videos": reference_videos,
                     "prompt_expansion_mode": prompt_expansion_mode,
                     "draft": draft,
+                    "hdr": hdr,
                 },
                 image_to_video_create_params.ImageToVideoCreateParams,
             ),
@@ -3404,8 +3410,9 @@ class AsyncImageToVideoResource(AsyncAPIResource):
         model: Literal["kling_4"],
         prompt_image: Union[str, Iterable[object]],
         duration: int | Omit = omit,
+        hdr: bool | Omit = omit,
         prompt_text: str | Omit = omit,
-        ratio: Literal["auto_720p", "auto_1080p"] | Omit = omit,
+        ratio: Literal["auto_720p", "auto_1080p", "auto_4k"] | Omit = omit,
         references: Iterable[image_to_video_create_params.Kling4Reference] | Omit = omit,
         reference_videos: Iterable[object] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -3423,6 +3430,9 @@ class AsyncImageToVideoResource(AsyncAPIResource):
               and last frames. The video follows the first frame’s aspect ratio.
 
           duration: The duration of the output video in seconds.
+
+          hdr: Generate 10-bit HDR output. Requires a 1080p or 4K ratio. Additional charges
+              apply per output second. Defaults to false.
 
           prompt_text: A text prompt describing what should happen in the video.
 
@@ -3849,7 +3859,7 @@ class AsyncImageToVideoResource(AsyncAPIResource):
             "2160:3840",
         ]
         | Literal["auto_480p", "auto_720p", "auto_1080p"]
-        | Literal["auto_720p", "auto_1080p"]
+        | Literal["auto_720p", "auto_1080p", "auto_4k"]
         | Literal["auto_720p"]
         | Literal[
             "992:432",
@@ -3931,6 +3941,7 @@ class AsyncImageToVideoResource(AsyncAPIResource):
         | Omit = omit,
         prompt_expansion_mode: Literal["disabled", "balanced", "quality"] | Omit = omit,
         draft: bool | Omit = omit,
+        hdr: bool | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -3962,6 +3973,7 @@ class AsyncImageToVideoResource(AsyncAPIResource):
                     "reference_videos": reference_videos,
                     "prompt_expansion_mode": prompt_expansion_mode,
                     "draft": draft,
+                    "hdr": hdr,
                 },
                 image_to_video_create_params.ImageToVideoCreateParams,
             ),

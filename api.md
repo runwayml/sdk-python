@@ -282,11 +282,12 @@ Methods:
 Types:
 
 ```python
-from runwayml.types.organization import WebappListUsageResponse
+from runwayml.types.organization import WebappListMembersResponse, WebappListUsageResponse
 ```
 
 Methods:
 
+- <code title="get /v1/organization/webapp/members">client.organization.webapp.<a href="./src/runwayml/resources/organization/webapp/webapp.py">list_members</a>(\*\*<a href="src/runwayml/types/organization/webapp_list_members_params.py">params</a>) -> <a href="./src/runwayml/types/organization/webapp_list_members_response.py">SyncCursorPage[WebappListMembersResponse]</a></code>
 - <code title="get /v1/organization/webapp/usage">client.organization.webapp.<a href="./src/runwayml/resources/organization/webapp/webapp.py">list_usage</a>(\*\*<a href="src/runwayml/types/organization/webapp_list_usage_params.py">params</a>) -> <a href="./src/runwayml/types/organization/webapp_list_usage_response.py">SyncCursorPage[WebappListUsageResponse]</a></code>
 
 ### AuditLogs

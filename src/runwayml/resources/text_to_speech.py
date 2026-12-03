@@ -353,6 +353,75 @@ class TextToSpeechResource(SyncAPIResource):
         """
         ...
 
+    @overload
+    def create(
+        self,
+        *,
+        model: Literal["eleven_v4_turbo"],
+        prompt_text: str,
+        voice: text_to_speech_create_params.ElevenV4TurboVoice,
+        language_code: str | Omit = omit,
+        next_text: str | Omit = omit,
+        previous_text: str | Omit = omit,
+        seed: int | Omit = omit,
+        similarity_boost: float | Omit = omit,
+        speed: float | Omit = omit,
+        stability: float | Omit = omit,
+        style: float | Omit = omit,
+        use_speaker_boost: bool | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> NewTaskCreatedResponse:
+        """This endpoint will start a new task to generate speech from text.
+
+        ElevenLabs
+        models accept preset voices or custom voices created via the Voices API. Seed
+        Audio accepts a reference audio clip.
+
+        Args:
+          prompt_text: The text to convert to speech. You can include expressive audio tags like
+              [laughs], [whispers], or [pause] in the script.
+
+          voice: The voice to use for the generated speech.
+
+          language_code: Language code to enforce pronunciation, such as "en" or "pt". A regional code
+              such as "pt-BR" is read as its language.
+
+          next_text: Text that comes after this request, so the speech can lead into a later
+              generation.
+
+          previous_text: Text that comes before this request, so the speech can continue from an earlier
+              generation.
+
+          seed: Optional seed for more consistent output. The same seed and settings tend to
+              sound alike, but it is not guaranteed.
+
+          similarity_boost: How closely the output tracks the original speaker.
+
+          speed: Speech speed multiplier. Values below 1 slow the speech down, and values above 1
+              speed it up.
+
+          stability: Voice stability. Lower values allow broader emotional range; higher values are
+              steadier.
+
+          style: Style exaggeration. Higher values amplify the speaker style.
+
+          use_speaker_boost: Boost similarity to the original speaker at a small latency cost.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        ...
+
     @required_args(["model", "prompt_text"], ["model", "prompt_text", "voice"], ["model", "turns", "voice_ids"])
     def create(
         self,
@@ -362,7 +431,8 @@ class TextToSpeechResource(SyncAPIResource):
         | Literal["gemini_3.8_flash_tts"]
         | Literal["gemini_3.8_flash_lite_tts"]
         | Literal["eleven_multilingual_v2"]
-        | Literal["eleven_v3"],
+        | Literal["eleven_v3"]
+        | Literal["eleven_v4_turbo"],
         prompt_text: str | Omit = omit,
         loudness_rate: int | Omit = omit,
         output_format: Literal["wav", "mp3", "ogg_opus"] | Omit = omit,
@@ -373,6 +443,7 @@ class TextToSpeechResource(SyncAPIResource):
         | text_to_speech_create_params.ElevenV4Voice
         | text_to_speech_create_params.ElevenMultilingualV2Voice
         | text_to_speech_create_params.ElevenV3Voice
+        | text_to_speech_create_params.ElevenV4TurboVoice
         | Omit = omit,
         language_code: str | Omit = omit,
         next_text: str | Omit = omit,
@@ -752,6 +823,75 @@ class AsyncTextToSpeechResource(AsyncAPIResource):
         """
         ...
 
+    @overload
+    async def create(
+        self,
+        *,
+        model: Literal["eleven_v4_turbo"],
+        prompt_text: str,
+        voice: text_to_speech_create_params.ElevenV4TurboVoice,
+        language_code: str | Omit = omit,
+        next_text: str | Omit = omit,
+        previous_text: str | Omit = omit,
+        seed: int | Omit = omit,
+        similarity_boost: float | Omit = omit,
+        speed: float | Omit = omit,
+        stability: float | Omit = omit,
+        style: float | Omit = omit,
+        use_speaker_boost: bool | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> AsyncNewTaskCreatedResponse:
+        """This endpoint will start a new task to generate speech from text.
+
+        ElevenLabs
+        models accept preset voices or custom voices created via the Voices API. Seed
+        Audio accepts a reference audio clip.
+
+        Args:
+          prompt_text: The text to convert to speech. You can include expressive audio tags like
+              [laughs], [whispers], or [pause] in the script.
+
+          voice: The voice to use for the generated speech.
+
+          language_code: Language code to enforce pronunciation, such as "en" or "pt". A regional code
+              such as "pt-BR" is read as its language.
+
+          next_text: Text that comes after this request, so the speech can lead into a later
+              generation.
+
+          previous_text: Text that comes before this request, so the speech can continue from an earlier
+              generation.
+
+          seed: Optional seed for more consistent output. The same seed and settings tend to
+              sound alike, but it is not guaranteed.
+
+          similarity_boost: How closely the output tracks the original speaker.
+
+          speed: Speech speed multiplier. Values below 1 slow the speech down, and values above 1
+              speed it up.
+
+          stability: Voice stability. Lower values allow broader emotional range; higher values are
+              steadier.
+
+          style: Style exaggeration. Higher values amplify the speaker style.
+
+          use_speaker_boost: Boost similarity to the original speaker at a small latency cost.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        ...
+
     @required_args(["model", "prompt_text"], ["model", "prompt_text", "voice"], ["model", "turns", "voice_ids"])
     async def create(
         self,
@@ -761,7 +901,8 @@ class AsyncTextToSpeechResource(AsyncAPIResource):
         | Literal["gemini_3.8_flash_tts"]
         | Literal["gemini_3.8_flash_lite_tts"]
         | Literal["eleven_multilingual_v2"]
-        | Literal["eleven_v3"],
+        | Literal["eleven_v3"]
+        | Literal["eleven_v4_turbo"],
         prompt_text: str | Omit = omit,
         loudness_rate: int | Omit = omit,
         output_format: Literal["wav", "mp3", "ogg_opus"] | Omit = omit,
@@ -772,6 +913,7 @@ class AsyncTextToSpeechResource(AsyncAPIResource):
         | text_to_speech_create_params.ElevenV4Voice
         | text_to_speech_create_params.ElevenMultilingualV2Voice
         | text_to_speech_create_params.ElevenV3Voice
+        | text_to_speech_create_params.ElevenV4TurboVoice
         | Omit = omit,
         language_code: str | Omit = omit,
         next_text: str | Omit = omit,

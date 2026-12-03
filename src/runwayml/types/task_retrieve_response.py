@@ -23,6 +23,7 @@ __all__ = [
     "FailedCost",
     "Succeeded",
     "SucceededCost",
+    "SucceededAd",
     "SucceededLayer",
     "SucceededLayerBoundingBox",
 ]
@@ -176,6 +177,25 @@ class SucceededCost(BaseModel):
     """Credits charged for this task."""
 
 
+class SucceededAd(BaseModel):
+    label: str
+    """Which version this is, such as "9:16, Spanish"."""
+
+    media_type: Literal["image", "video"] = FieldInfo(alias="mediaType")
+
+    uri: str
+    """An ephemeral URL for this ad, matching output at the same index."""
+
+    duration_seconds: Optional[float] = FieldInfo(alias="durationSeconds", default=None)
+
+    height: Optional[float] = None
+
+    post_text: Optional[str] = FieldInfo(alias="postText", default=None)
+    """The post copy to run with the ad, when there is any."""
+
+    width: Optional[float] = None
+
+
 class SucceededLayerBoundingBox(BaseModel):
     """
     The layer bounds in absolute and normalized coordinates, when returned by the model provider.
@@ -229,8 +249,14 @@ class Succeeded(BaseModel):
 
     status: Literal["SUCCEEDED"]
 
+    ads: Optional[List[SucceededAd]] = None
+    """The ads an ad generation task made.
+
+    Each URI matches the output URL at the same index.
+    """
+
     layers: Optional[List[SucceededLayer]] = None
-    """Layer details for successful Seedream layer decomposition tasks.
+    """Layer details for successful layer decomposition tasks.
 
     Each URI matches the output URL at the same index.
     """

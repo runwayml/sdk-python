@@ -1132,6 +1132,13 @@ class Kling4(TypedDict, total=False):
     duration: int
     """The duration of the edited video in seconds."""
 
+    hdr: bool
+    """Generate 10-bit HDR output.
+
+    Requires a 1080p or 4K ratio. Additional charges apply per output second.
+    Defaults to false.
+    """
+
     prompt_image: Annotated[Union[str, Iterable[object]], PropertyInfo(alias="promptImage")]
     """Optional first, middle, and last frames guiding the edit.
 
@@ -1147,13 +1154,18 @@ class Kling4(TypedDict, total=False):
         "1080:1920",
         "1440:1440",
         "2200:940",
+        "3840:2160",
+        "2160:3840",
+        "2880:2880",
+        "4396:1884",
         "auto_720p",
         "auto_1080p",
+        "auto_4k",
     ]
     """The target output size.
 
-    Use a pixel ratio such as `1280:720` or `auto_720p` / `auto_1080p` for adaptive
-    framing.
+    Use a pixel ratio such as `1280:720` or `auto_720p` / `auto_1080p` / `auto_4k`
+    for adaptive framing.
     """
 
     references: Iterable[Kling4Reference]
