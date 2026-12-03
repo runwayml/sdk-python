@@ -1,5 +1,17 @@
 # Changelog
 
+## [5.30.0](https://github.com/runwayml/sdk-python/compare/v5.29.0...v5.30.0) (2026-12-03)
+
+
+### Features
+
+* add Eleven v4 Turbo, Ideogram 4.6, and Kling 4 HDR and 4K ratios ([c65de2f](https://github.com/runwayml/sdk-python/commit/c65de2f80359f6cf635a28cd3d0292365cbf930c))
+
+
+### Chores
+
+* **internal:** make new model overloads return waitable responses ([cf5d08e](https://github.com/runwayml/sdk-python/commit/cf5d08e22693b6a9e528e81a65dd67be0a144f67))
+
 ## [5.29.0](https://github.com/runwayml/sdk-python/compare/v5.28.0...v5.29.0) (2026-11-20)
 
 ### Features
