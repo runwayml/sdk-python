@@ -3,7 +3,7 @@ name: Promote SDKs
 # Merge-commit PR variant of ../sdk-repo's stlc-promote.yml, for when the
 # production repo requires a PR for changes to main. On push to staging main
 # (and manual dispatch) it pushes staging main to a stainless/release branch on
-# production, opens a PR into production main, and enables auto-merge. That PR
+# production, opens a PR into production main, and merges it once production checks pass. That PR
 # MUST merge with a MERGE COMMIT — never squash/rebase, or the SHAs get rewritten
 # and the trunks fork. Self-routed to staging; needs PRODUCTION_REPO_TOKEN with Contents + Pull requests: write on production.
 on:
@@ -78,11 +78,44 @@ jobs:
           else
             echo "Promote PR #${EXISTING_PR} already exists. The force-push has updated it."
           fi
-          # --merge = MERGE COMMIT — never --squash/--rebase (that rewrites SHAs
-          # and forks the trunks). Auto-merge still waits for production's
-          # required reviews and checks — they gate when the code publishes.
-          gh pr merge stainless/release --repo "${PRODUCTION_REPO}" --merge --auto \
-            || echo "Auto-merge unavailable — review and merge the promote PR manually with a merge commit."
+
+      - name: Merge the promote PR once production checks pass (merge commit)
+        if: steps.diff.outputs.synced == 'false'
+        run: |
+          # The release bot (team sdk-release-bot) may bypass production's
+          # approval rule for PR merges only. A person still approves the
+          # release-please PR, which is what publishes. --merge = MERGE COMMIT,
+          # never --squash/--rebase (that rewrites SHAs and forks the trunks).
+          head=$(git rev-parse origin/main)
+          rc=1
+          for attempt in $(seq 1 60); do
+            pr_head=$(gh pr view stainless/release --repo "${PRODUCTION_REPO}" --json headRefOid --jq .headRefOid)
+            if [ "$pr_head" != "$head" ]; then
+              echo "The promote PR moved to ${pr_head}; the run for that push merges it."
+              exit 0
+            fi
+            set +e
+            out=$(gh pr checks stainless/release --repo "${PRODUCTION_REPO}" 2>&1)
+            rc=$?
+            set -e
+            if [ "$rc" -eq 0 ]; then break; fi
+            if [ "$rc" -ne 8 ]; then
+              if grep -q "no checks reported" <<<"$out"; then
+                # The openapi repo has no CI of its own; SDK repos always wait for theirs.
+                if [ "${PRODUCTION_REPO}" = runwayml/openapi ] && [ "$attempt" -ge 6 ]; then rc=0; break; fi
+              else
+                echo "$out"
+                echo "::error title=Promote checks failed::Production checks failed on the promote PR. Fix them, then merge it manually with a merge commit."
+                exit 1
+              fi
+            fi
+            sleep 30
+          done
+          if [ "$rc" -ne 0 ]; then
+            echo "::error title=Promote checks timed out::Production checks did not finish in 30 minutes. Merge the promote PR manually with a merge commit once they pass."
+            exit 1
+          fi
+          gh pr merge stainless/release --repo "${PRODUCTION_REPO}" --merge --admin --match-head-commit "$head"
 
       - name: Alert on failure
         if: failure()
