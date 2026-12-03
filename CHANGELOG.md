@@ -1,5 +1,21 @@
 # Changelog
 
+## [5.30.0](https://github.com/runwayml/sdk-python/compare/v5.29.0...v5.30.0) (2026-12-03)
+
+
+### Features
+
+* add Eleven v4 Turbo text-to-speech and Ideogram 4.6 text-to-image models
+* add Kling 4 HDR output and 4K ratios on image-to-video, text-to-video, and video-to-video, plus `hdr` on `generate.video`
+* add 4K ratios for Seedream 5.5 text-to-image
+* add `organization.webapp.list_members()` to list workspace members
+
+### Improvements
+
+* include ad outputs (`ads`) on succeeded tasks
+* add audit-log actions and fields for credit grants, spend-cap changes, and ad creative edits
+* add new 3D, Eleven v4 Turbo, and Ideogram 4.6 models to organization usage, and remove `eleven_scribe_v2`
+
 ## [5.29.0](https://github.com/runwayml/sdk-python/compare/v5.28.0...v5.29.0) (2026-11-20)
 
 ### Features
