@@ -107,6 +107,30 @@ Methods:
 
 - <code title="post /v1/text_to_music">client.text_to_music.<a href="./src/runwayml/resources/text_to_music.py">create</a>(\*\*<a href="src/runwayml/types/text_to_music_create_params.py">params</a>) -> <a href="./src/runwayml/types/text_to_music_create_response.py">TextToMusicCreateResponse</a></code>
 
+# TextToMesh
+
+Types:
+
+```python
+from runwayml.types import TextToMeshCreateResponse
+```
+
+Methods:
+
+- <code title="post /v1/text_to_mesh">client.text_to_mesh.<a href="./src/runwayml/resources/text_to_mesh.py">create</a>(\*\*<a href="src/runwayml/types/text_to_mesh_create_params.py">params</a>) -> <a href="./src/runwayml/types/text_to_mesh_create_response.py">TextToMeshCreateResponse</a></code>
+
+# ImageToMesh
+
+Types:
+
+```python
+from runwayml.types import ImageToMeshCreateResponse
+```
+
+Methods:
+
+- <code title="post /v1/image_to_mesh">client.image_to_mesh.<a href="./src/runwayml/resources/image_to_mesh.py">create</a>(\*\*<a href="src/runwayml/types/image_to_mesh_create_params.py">params</a>) -> <a href="./src/runwayml/types/image_to_mesh_create_response.py">ImageToMeshCreateResponse</a></code>
+
 # CharacterPerformance
 
 Types:
@@ -240,6 +264,18 @@ from runwayml.types.generate import ReferenceVoice, ReferenceAudio, AudioCreateR
 Methods:
 
 - <code title="post /v1/generate/audio">client.generate.audio.<a href="./src/runwayml/resources/generate/audio.py">create</a>(\*\*<a href="src/runwayml/types/generate/audio_create_params.py">params</a>) -> <a href="./src/runwayml/types/generate/audio_create_response.py">AudioCreateResponse</a></code>
+
+## Mesh
+
+Types:
+
+```python
+from runwayml.types.generate import MeshCreateResponse
+```
+
+Methods:
+
+- <code title="post /v1/generate/mesh">client.generate.mesh.<a href="./src/runwayml/resources/generate/mesh.py">create</a>(\*\*<a href="src/runwayml/types/generate/mesh_create_params.py">params</a>) -> <a href="./src/runwayml/types/generate/mesh_create_response.py">MeshCreateResponse</a></code>
 
 # Routers
 
@@ -448,6 +484,18 @@ Methods:
 - <code title="get /v1/workflows/{id}">client.workflows.<a href="./src/runwayml/resources/workflows.py">retrieve</a>(id) -> <a href="./src/runwayml/types/workflow_retrieve_response.py">WorkflowRetrieveResponse</a></code>
 - <code title="get /v1/workflows">client.workflows.<a href="./src/runwayml/resources/workflows.py">list</a>() -> <a href="./src/runwayml/types/workflow_list_response.py">WorkflowListResponse</a></code>
 - <code title="post /v1/workflows/{id}">client.workflows.<a href="./src/runwayml/resources/workflows.py">run</a>(id, \*\*<a href="src/runwayml/types/workflow_run_params.py">params</a>) -> <a href="./src/runwayml/types/workflow_run_response.py">WorkflowRunResponse</a></code>
+
+# ModelCatalog
+
+Types:
+
+```python
+from runwayml.types import ModelCatalogListResponse
+```
+
+Methods:
+
+- <code title="get /v1/model_catalog">client.model_catalog.<a href="./src/runwayml/resources/model_catalog.py">list</a>() -> <a href="./src/runwayml/types/model_catalog_list_response.py">ModelCatalogListResponse</a></code>
 
 # WorkflowInvocations
 

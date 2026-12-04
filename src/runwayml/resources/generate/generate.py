@@ -2,6 +2,14 @@
 
 from __future__ import annotations
 
+from .mesh import (
+    MeshResource,
+    AsyncMeshResource,
+    MeshResourceWithRawResponse,
+    AsyncMeshResourceWithRawResponse,
+    MeshResourceWithStreamingResponse,
+    AsyncMeshResourceWithStreamingResponse,
+)
 from .audio import (
     AudioResource,
     AsyncAudioResource,
@@ -46,6 +54,10 @@ class GenerateResource(SyncAPIResource):
         return AudioResource(self._client)
 
     @cached_property
+    def mesh(self) -> MeshResource:
+        return MeshResource(self._client)
+
+    @cached_property
     def with_raw_response(self) -> GenerateResourceWithRawResponse:
         """
         This property can be used as a prefix for any HTTP method call to return
@@ -77,6 +89,10 @@ class AsyncGenerateResource(AsyncAPIResource):
     @cached_property
     def audio(self) -> AsyncAudioResource:
         return AsyncAudioResource(self._client)
+
+    @cached_property
+    def mesh(self) -> AsyncMeshResource:
+        return AsyncMeshResource(self._client)
 
     @cached_property
     def with_raw_response(self) -> AsyncGenerateResourceWithRawResponse:
@@ -114,6 +130,10 @@ class GenerateResourceWithRawResponse:
     def audio(self) -> AudioResourceWithRawResponse:
         return AudioResourceWithRawResponse(self._generate.audio)
 
+    @cached_property
+    def mesh(self) -> MeshResourceWithRawResponse:
+        return MeshResourceWithRawResponse(self._generate.mesh)
+
 
 class AsyncGenerateResourceWithRawResponse:
     def __init__(self, generate: AsyncGenerateResource) -> None:
@@ -130,6 +150,10 @@ class AsyncGenerateResourceWithRawResponse:
     @cached_property
     def audio(self) -> AsyncAudioResourceWithRawResponse:
         return AsyncAudioResourceWithRawResponse(self._generate.audio)
+
+    @cached_property
+    def mesh(self) -> AsyncMeshResourceWithRawResponse:
+        return AsyncMeshResourceWithRawResponse(self._generate.mesh)
 
 
 class GenerateResourceWithStreamingResponse:
@@ -148,6 +172,10 @@ class GenerateResourceWithStreamingResponse:
     def audio(self) -> AudioResourceWithStreamingResponse:
         return AudioResourceWithStreamingResponse(self._generate.audio)
 
+    @cached_property
+    def mesh(self) -> MeshResourceWithStreamingResponse:
+        return MeshResourceWithStreamingResponse(self._generate.mesh)
+
 
 class AsyncGenerateResourceWithStreamingResponse:
     def __init__(self, generate: AsyncGenerateResource) -> None:
@@ -164,3 +192,7 @@ class AsyncGenerateResourceWithStreamingResponse:
     @cached_property
     def audio(self) -> AsyncAudioResourceWithStreamingResponse:
         return AsyncAudioResourceWithStreamingResponse(self._generate.audio)
+
+    @cached_property
+    def mesh(self) -> AsyncMeshResourceWithStreamingResponse:
+        return AsyncMeshResourceWithStreamingResponse(self._generate.mesh)

@@ -88,6 +88,14 @@ from .sound_effect import (
     SoundEffectResourceWithStreamingResponse,
     AsyncSoundEffectResourceWithStreamingResponse,
 )
+from .text_to_mesh import (
+    TextToMeshResource,
+    AsyncTextToMeshResource,
+    TextToMeshResourceWithRawResponse,
+    AsyncTextToMeshResourceWithRawResponse,
+    TextToMeshResourceWithStreamingResponse,
+    AsyncTextToMeshResourceWithStreamingResponse,
+)
 from .video_to_hdr import (
     VideoToHdrResource,
     AsyncVideoToHdrResource,
@@ -104,6 +112,14 @@ from .avatar_videos import (
     AvatarVideosResourceWithStreamingResponse,
     AsyncAvatarVideosResourceWithStreamingResponse,
 )
+from .image_to_mesh import (
+    ImageToMeshResource,
+    AsyncImageToMeshResource,
+    ImageToMeshResourceWithRawResponse,
+    AsyncImageToMeshResourceWithRawResponse,
+    ImageToMeshResourceWithStreamingResponse,
+    AsyncImageToMeshResourceWithStreamingResponse,
+)
 from .image_upscale import (
     ImageUpscaleResource,
     AsyncImageUpscaleResource,
@@ -111,6 +127,14 @@ from .image_upscale import (
     AsyncImageUpscaleResourceWithRawResponse,
     ImageUpscaleResourceWithStreamingResponse,
     AsyncImageUpscaleResourceWithStreamingResponse,
+)
+from .model_catalog import (
+    ModelCatalogResource,
+    AsyncModelCatalogResource,
+    ModelCatalogResourceWithRawResponse,
+    AsyncModelCatalogResourceWithRawResponse,
+    ModelCatalogResourceWithStreamingResponse,
+    AsyncModelCatalogResourceWithStreamingResponse,
 )
 from .text_to_image import (
     TextToImageResource,
@@ -296,6 +320,18 @@ __all__ = [
     "AsyncTextToMusicResourceWithRawResponse",
     "TextToMusicResourceWithStreamingResponse",
     "AsyncTextToMusicResourceWithStreamingResponse",
+    "TextToMeshResource",
+    "AsyncTextToMeshResource",
+    "TextToMeshResourceWithRawResponse",
+    "AsyncTextToMeshResourceWithRawResponse",
+    "TextToMeshResourceWithStreamingResponse",
+    "AsyncTextToMeshResourceWithStreamingResponse",
+    "ImageToMeshResource",
+    "AsyncImageToMeshResource",
+    "ImageToMeshResourceWithRawResponse",
+    "AsyncImageToMeshResourceWithRawResponse",
+    "ImageToMeshResourceWithStreamingResponse",
+    "AsyncImageToMeshResourceWithStreamingResponse",
     "CharacterPerformanceResource",
     "AsyncCharacterPerformanceResource",
     "CharacterPerformanceResourceWithRawResponse",
@@ -416,6 +452,12 @@ __all__ = [
     "AsyncWorkflowsResourceWithRawResponse",
     "WorkflowsResourceWithStreamingResponse",
     "AsyncWorkflowsResourceWithStreamingResponse",
+    "ModelCatalogResource",
+    "AsyncModelCatalogResource",
+    "ModelCatalogResourceWithRawResponse",
+    "AsyncModelCatalogResourceWithRawResponse",
+    "ModelCatalogResourceWithStreamingResponse",
+    "AsyncModelCatalogResourceWithStreamingResponse",
     "WorkflowInvocationsResource",
     "AsyncWorkflowInvocationsResource",
     "WorkflowInvocationsResourceWithRawResponse",
