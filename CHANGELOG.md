@@ -1,5 +1,16 @@
 # Changelog
 
+## [5.31.0](https://github.com/runwayml/sdk-python/compare/v5.30.0...v5.31.0) (2026-12-04)
+
+
+### Features
+
+* add `generate.mesh.create()` to routed 3D mesh generation ([b1d0819](https://github.com/runwayml/sdk-python/commit/b1d081957dff3cfa36c7ae0030d37b780f392c34))
+* add `image_to_mesh.create()` to generate a mesh from images ([b1d0819](https://github.com/runwayml/sdk-python/commit/b1d081957dff3cfa36c7ae0030d37b780f392c34))
+* add `model_catalog.list()` to list available models ([b1d0819](https://github.com/runwayml/sdk-python/commit/b1d081957dff3cfa36c7ae0030d37b780f392c34))
+* add `text_to_mesh.create()` to generate a mesh from text ([b1d0819](https://github.com/runwayml/sdk-python/commit/b1d081957dff3cfa36c7ae0030d37b780f392c34))
+* add 3D mesh generation and the model catalog ([b1d0819](https://github.com/runwayml/sdk-python/commit/b1d081957dff3cfa36c7ae0030d37b780f392c34))
+
 ## [5.30.0](https://github.com/runwayml/sdk-python/compare/v5.29.0...v5.30.0) (2026-12-03)
 
 
