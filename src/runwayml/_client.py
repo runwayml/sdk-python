@@ -47,9 +47,12 @@ if TYPE_CHECKING:
         workflows,
         organization,
         sound_effect,
+        text_to_mesh,
         video_to_hdr,
         avatar_videos,
+        image_to_mesh,
         image_upscale,
+        model_catalog,
         text_to_image,
         text_to_music,
         text_to_video,
@@ -76,9 +79,12 @@ if TYPE_CHECKING:
     from .resources.documents import DocumentsResource, AsyncDocumentsResource
     from .resources.workflows import WorkflowsResource, AsyncWorkflowsResource
     from .resources.sound_effect import SoundEffectResource, AsyncSoundEffectResource
+    from .resources.text_to_mesh import TextToMeshResource, AsyncTextToMeshResource
     from .resources.video_to_hdr import VideoToHdrResource, AsyncVideoToHdrResource
     from .resources.avatar_videos import AvatarVideosResource, AsyncAvatarVideosResource
+    from .resources.image_to_mesh import ImageToMeshResource, AsyncImageToMeshResource
     from .resources.image_upscale import ImageUpscaleResource, AsyncImageUpscaleResource
+    from .resources.model_catalog import ModelCatalogResource, AsyncModelCatalogResource
     from .resources.text_to_image import TextToImageResource, AsyncTextToImageResource
     from .resources.text_to_music import TextToMusicResource, AsyncTextToMusicResource
     from .resources.text_to_video import TextToVideoResource, AsyncTextToVideoResource
@@ -250,6 +256,20 @@ class RunwayML(SyncAPIClient):
         return TextToMusicResource(self)
 
     @cached_property
+    def text_to_mesh(self) -> TextToMeshResource:
+        """These endpoints all kick off tasks to create generations."""
+        from .resources.text_to_mesh import TextToMeshResource
+
+        return TextToMeshResource(self)
+
+    @cached_property
+    def image_to_mesh(self) -> ImageToMeshResource:
+        """These endpoints all kick off tasks to create generations."""
+        from .resources.image_to_mesh import ImageToMeshResource
+
+        return ImageToMeshResource(self)
+
+    @cached_property
     def character_performance(self) -> CharacterPerformanceResource:
         """These endpoints all kick off tasks to create generations."""
         from .resources.character_performance import CharacterPerformanceResource
@@ -370,6 +390,12 @@ class RunwayML(SyncAPIClient):
         from .resources.workflows import WorkflowsResource
 
         return WorkflowsResource(self)
+
+    @cached_property
+    def model_catalog(self) -> ModelCatalogResource:
+        from .resources.model_catalog import ModelCatalogResource
+
+        return ModelCatalogResource(self)
 
     @cached_property
     def workflow_invocations(self) -> WorkflowInvocationsResource:
@@ -633,6 +659,20 @@ class AsyncRunwayML(AsyncAPIClient):
         return AsyncTextToMusicResource(self)
 
     @cached_property
+    def text_to_mesh(self) -> AsyncTextToMeshResource:
+        """These endpoints all kick off tasks to create generations."""
+        from .resources.text_to_mesh import AsyncTextToMeshResource
+
+        return AsyncTextToMeshResource(self)
+
+    @cached_property
+    def image_to_mesh(self) -> AsyncImageToMeshResource:
+        """These endpoints all kick off tasks to create generations."""
+        from .resources.image_to_mesh import AsyncImageToMeshResource
+
+        return AsyncImageToMeshResource(self)
+
+    @cached_property
     def character_performance(self) -> AsyncCharacterPerformanceResource:
         """These endpoints all kick off tasks to create generations."""
         from .resources.character_performance import AsyncCharacterPerformanceResource
@@ -753,6 +793,12 @@ class AsyncRunwayML(AsyncAPIClient):
         from .resources.workflows import AsyncWorkflowsResource
 
         return AsyncWorkflowsResource(self)
+
+    @cached_property
+    def model_catalog(self) -> AsyncModelCatalogResource:
+        from .resources.model_catalog import AsyncModelCatalogResource
+
+        return AsyncModelCatalogResource(self)
 
     @cached_property
     def workflow_invocations(self) -> AsyncWorkflowInvocationsResource:
@@ -952,6 +998,20 @@ class RunwayMLWithRawResponse:
         return TextToMusicResourceWithRawResponse(self._client.text_to_music)
 
     @cached_property
+    def text_to_mesh(self) -> text_to_mesh.TextToMeshResourceWithRawResponse:
+        """These endpoints all kick off tasks to create generations."""
+        from .resources.text_to_mesh import TextToMeshResourceWithRawResponse
+
+        return TextToMeshResourceWithRawResponse(self._client.text_to_mesh)
+
+    @cached_property
+    def image_to_mesh(self) -> image_to_mesh.ImageToMeshResourceWithRawResponse:
+        """These endpoints all kick off tasks to create generations."""
+        from .resources.image_to_mesh import ImageToMeshResourceWithRawResponse
+
+        return ImageToMeshResourceWithRawResponse(self._client.image_to_mesh)
+
+    @cached_property
     def character_performance(self) -> character_performance.CharacterPerformanceResourceWithRawResponse:
         """These endpoints all kick off tasks to create generations."""
         from .resources.character_performance import CharacterPerformanceResourceWithRawResponse
@@ -1074,6 +1134,12 @@ class RunwayMLWithRawResponse:
         return WorkflowsResourceWithRawResponse(self._client.workflows)
 
     @cached_property
+    def model_catalog(self) -> model_catalog.ModelCatalogResourceWithRawResponse:
+        from .resources.model_catalog import ModelCatalogResourceWithRawResponse
+
+        return ModelCatalogResourceWithRawResponse(self._client.model_catalog)
+
+    @cached_property
     def workflow_invocations(self) -> workflow_invocations.WorkflowInvocationsResourceWithRawResponse:
         from .resources.workflow_invocations import WorkflowInvocationsResourceWithRawResponse
 
@@ -1154,6 +1220,20 @@ class AsyncRunwayMLWithRawResponse:
         from .resources.text_to_music import AsyncTextToMusicResourceWithRawResponse
 
         return AsyncTextToMusicResourceWithRawResponse(self._client.text_to_music)
+
+    @cached_property
+    def text_to_mesh(self) -> text_to_mesh.AsyncTextToMeshResourceWithRawResponse:
+        """These endpoints all kick off tasks to create generations."""
+        from .resources.text_to_mesh import AsyncTextToMeshResourceWithRawResponse
+
+        return AsyncTextToMeshResourceWithRawResponse(self._client.text_to_mesh)
+
+    @cached_property
+    def image_to_mesh(self) -> image_to_mesh.AsyncImageToMeshResourceWithRawResponse:
+        """These endpoints all kick off tasks to create generations."""
+        from .resources.image_to_mesh import AsyncImageToMeshResourceWithRawResponse
+
+        return AsyncImageToMeshResourceWithRawResponse(self._client.image_to_mesh)
 
     @cached_property
     def character_performance(self) -> character_performance.AsyncCharacterPerformanceResourceWithRawResponse:
@@ -1278,6 +1358,12 @@ class AsyncRunwayMLWithRawResponse:
         return AsyncWorkflowsResourceWithRawResponse(self._client.workflows)
 
     @cached_property
+    def model_catalog(self) -> model_catalog.AsyncModelCatalogResourceWithRawResponse:
+        from .resources.model_catalog import AsyncModelCatalogResourceWithRawResponse
+
+        return AsyncModelCatalogResourceWithRawResponse(self._client.model_catalog)
+
+    @cached_property
     def workflow_invocations(self) -> workflow_invocations.AsyncWorkflowInvocationsResourceWithRawResponse:
         from .resources.workflow_invocations import AsyncWorkflowInvocationsResourceWithRawResponse
 
@@ -1358,6 +1444,20 @@ class RunwayMLWithStreamedResponse:
         from .resources.text_to_music import TextToMusicResourceWithStreamingResponse
 
         return TextToMusicResourceWithStreamingResponse(self._client.text_to_music)
+
+    @cached_property
+    def text_to_mesh(self) -> text_to_mesh.TextToMeshResourceWithStreamingResponse:
+        """These endpoints all kick off tasks to create generations."""
+        from .resources.text_to_mesh import TextToMeshResourceWithStreamingResponse
+
+        return TextToMeshResourceWithStreamingResponse(self._client.text_to_mesh)
+
+    @cached_property
+    def image_to_mesh(self) -> image_to_mesh.ImageToMeshResourceWithStreamingResponse:
+        """These endpoints all kick off tasks to create generations."""
+        from .resources.image_to_mesh import ImageToMeshResourceWithStreamingResponse
+
+        return ImageToMeshResourceWithStreamingResponse(self._client.image_to_mesh)
 
     @cached_property
     def character_performance(self) -> character_performance.CharacterPerformanceResourceWithStreamingResponse:
@@ -1482,6 +1582,12 @@ class RunwayMLWithStreamedResponse:
         return WorkflowsResourceWithStreamingResponse(self._client.workflows)
 
     @cached_property
+    def model_catalog(self) -> model_catalog.ModelCatalogResourceWithStreamingResponse:
+        from .resources.model_catalog import ModelCatalogResourceWithStreamingResponse
+
+        return ModelCatalogResourceWithStreamingResponse(self._client.model_catalog)
+
+    @cached_property
     def workflow_invocations(self) -> workflow_invocations.WorkflowInvocationsResourceWithStreamingResponse:
         from .resources.workflow_invocations import WorkflowInvocationsResourceWithStreamingResponse
 
@@ -1562,6 +1668,20 @@ class AsyncRunwayMLWithStreamedResponse:
         from .resources.text_to_music import AsyncTextToMusicResourceWithStreamingResponse
 
         return AsyncTextToMusicResourceWithStreamingResponse(self._client.text_to_music)
+
+    @cached_property
+    def text_to_mesh(self) -> text_to_mesh.AsyncTextToMeshResourceWithStreamingResponse:
+        """These endpoints all kick off tasks to create generations."""
+        from .resources.text_to_mesh import AsyncTextToMeshResourceWithStreamingResponse
+
+        return AsyncTextToMeshResourceWithStreamingResponse(self._client.text_to_mesh)
+
+    @cached_property
+    def image_to_mesh(self) -> image_to_mesh.AsyncImageToMeshResourceWithStreamingResponse:
+        """These endpoints all kick off tasks to create generations."""
+        from .resources.image_to_mesh import AsyncImageToMeshResourceWithStreamingResponse
+
+        return AsyncImageToMeshResourceWithStreamingResponse(self._client.image_to_mesh)
 
     @cached_property
     def character_performance(self) -> character_performance.AsyncCharacterPerformanceResourceWithStreamingResponse:
@@ -1684,6 +1804,12 @@ class AsyncRunwayMLWithStreamedResponse:
         from .resources.workflows import AsyncWorkflowsResourceWithStreamingResponse
 
         return AsyncWorkflowsResourceWithStreamingResponse(self._client.workflows)
+
+    @cached_property
+    def model_catalog(self) -> model_catalog.AsyncModelCatalogResourceWithStreamingResponse:
+        from .resources.model_catalog import AsyncModelCatalogResourceWithStreamingResponse
+
+        return AsyncModelCatalogResourceWithStreamingResponse(self._client.model_catalog)
 
     @cached_property
     def workflow_invocations(self) -> workflow_invocations.AsyncWorkflowInvocationsResourceWithStreamingResponse:

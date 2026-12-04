@@ -1,5 +1,13 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
+from .mesh import (
+    MeshResource,
+    AsyncMeshResource,
+    MeshResourceWithRawResponse,
+    AsyncMeshResourceWithRawResponse,
+    MeshResourceWithStreamingResponse,
+    AsyncMeshResourceWithStreamingResponse,
+)
 from .audio import (
     AudioResource,
     AsyncAudioResource,
@@ -52,6 +60,12 @@ __all__ = [
     "AsyncAudioResourceWithRawResponse",
     "AudioResourceWithStreamingResponse",
     "AsyncAudioResourceWithStreamingResponse",
+    "MeshResource",
+    "AsyncMeshResource",
+    "MeshResourceWithRawResponse",
+    "AsyncMeshResourceWithRawResponse",
+    "MeshResourceWithStreamingResponse",
+    "AsyncMeshResourceWithStreamingResponse",
     "GenerateResource",
     "AsyncGenerateResource",
     "GenerateResourceWithRawResponse",
