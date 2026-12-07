@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import os
-from typing import Literal, Mapping
+import time
+import random
+from typing import IO, Any, Literal, Mapping
 
+import anyio
 import httpx
 from httpx import Timeout
 
@@ -21,8 +24,9 @@ from .._response import (
     async_to_raw_response_wrapper,
     async_to_streamed_response_wrapper,
 )
-from .._exceptions import APIStatusError, APITimeoutError, APIConnectionError
-from .._base_client import make_request_options
+from .._constants import MAX_RETRY_DELAY, INITIAL_RETRY_DELAY
+from .._exceptions import APIError, APIStatusError, APITimeoutError, APIConnectionError
+from .._base_client import BaseClient, make_request_options
 from ..types.upload_create_ephemeral_response import UploadCreateEphemeralResponse
 
 
@@ -114,23 +118,70 @@ def _get_upload_timeout(
     return timeout
 
 
-def _handle_upload_errors(response: httpx.Response, upload_url: str) -> None:
-    """Handle upload errors consistently."""
-    upload_request = httpx.Request("POST", httpx.URL(upload_url))
-    try:
-        response.raise_for_status()
-    except httpx.TimeoutException as err:
-        request = getattr(err, "request", upload_request)
-        raise APITimeoutError(request=request) from err
-    except httpx.RequestError as err:
-        request = getattr(err, "request", upload_request)
-        raise APIConnectionError(message=str(err), request=request) from err
-    except httpx.HTTPStatusError as err:
+def _raise_for_upload_status(response: httpx.Response) -> None:
+    """Raise APIStatusError if the storage upload returned an error status."""
+    if response.is_error:
         raise APIStatusError(
-            message=f"Upload failed with status {err.response.status_code}",
-            response=err.response,
-            body=err.response.text,
-        ) from err
+            message=f"Upload failed with status {response.status_code}",
+            response=response,
+            body=response.text,
+        )
+
+
+def _to_connection_error(err: httpx.RequestError, upload_url: str) -> APIConnectionError:
+    """Convert an httpx request error (raised by `post()` itself) into the SDK's error types."""
+    try:
+        request = err.request
+    except RuntimeError:  # httpx raises this when the error has no request attached
+        request = httpx.Request("POST", httpx.URL(upload_url))
+    if isinstance(err, httpx.TimeoutException):
+        return APITimeoutError(request=request)
+    return APIConnectionError(message=str(err) or "Connection error.", request=request)
+
+
+class _UploadRetries:
+    """Decides whether and when to retry the storage upload.
+
+    Follows the client's rules for API requests: connection errors, timeouts and
+    retryable statuses (408, 409, 429, 5xx, or `x-should-retry`) are retried up to
+    `max_retries` times, with exponential backoff that honors `Retry-After`.
+    The pre-signed POST stays valid until its policy expires, so retries reuse it.
+    """
+
+    def __init__(self, client: BaseClient[Any, Any], file_tuple: HttpxFileTypes) -> None:
+        self._client = client
+        self._stream: IO[bytes] | None = None
+        self._start = 0
+        self._can_resend = True
+        content = file_tuple[1] if isinstance(file_tuple, tuple) else file_tuple
+        if not isinstance(content, (bytes, bytearray)):
+            # A file object is consumed by each attempt: rewind it before re-sending,
+            # and don't retry if it can't be rewound.
+            seekable = getattr(content, "seekable", None)
+            if callable(seekable) and seekable():
+                self._stream = content
+                self._start = self._stream.tell()
+            else:
+                self._can_resend = False
+
+    def should_retry(self, retries_taken: int, error: APIError) -> bool:
+        if not self._can_resend or retries_taken >= self._client.max_retries:
+            return False
+        if isinstance(error, APIStatusError):
+            return self._client._should_retry(error.response)
+        return isinstance(error, APIConnectionError)
+
+    def delay(self, retries_taken: int, error: APIError) -> float:
+        if isinstance(error, APIStatusError):
+            retry_after = self._client._parse_retry_after_header(error.response.headers)
+            if retry_after is not None and 0 < retry_after <= 60:
+                return retry_after
+        sleep_seconds = min(INITIAL_RETRY_DELAY * pow(2.0, min(retries_taken, 1000)), MAX_RETRY_DELAY)
+        return sleep_seconds * (1 - 0.25 * random.random())
+
+    def rewind(self) -> None:
+        if self._stream is not None:
+            self._stream.seek(self._start)
 
 
 __all__ = ["UploadsResource", "AsyncUploadsResource"]
@@ -207,13 +258,27 @@ class UploadsResource(SyncAPIResource):
         form_data = _prepare_upload_data(upload_placeholder.fields, file_metadata)
         upload_timeout = _get_upload_timeout(timeout, self._client.timeout)
 
+        retries = _UploadRetries(self._client, file_tuple)
         with httpx.Client(timeout=upload_timeout) as client:
-            response = client.post(
-                upload_placeholder.uploadUrl,
-                data=form_data,
-                files={"file": file_tuple},
-            )
-            _handle_upload_errors(response, upload_placeholder.uploadUrl)
+            retries_taken = 0
+            while True:
+                try:
+                    try:
+                        response = client.post(
+                            upload_placeholder.uploadUrl,
+                            data=form_data,
+                            files={"file": file_tuple},
+                        )
+                    except httpx.RequestError as err:
+                        raise _to_connection_error(err, upload_placeholder.uploadUrl) from err
+                    _raise_for_upload_status(response)
+                    break
+                except (APIConnectionError, APIStatusError) as err:
+                    if not retries.should_retry(retries_taken, err):
+                        raise
+                    time.sleep(retries.delay(retries_taken, err))
+                    retries.rewind()
+                    retries_taken += 1
 
         return UploadCreateEphemeralResponse(uri=upload_placeholder.runwayUri)
 
@@ -289,13 +354,27 @@ class AsyncUploadsResource(AsyncAPIResource):
         form_data = _prepare_upload_data(upload_placeholder.fields, file_metadata)
         upload_timeout = _get_upload_timeout(timeout, self._client.timeout)
 
+        retries = _UploadRetries(self._client, file_tuple)
         async with httpx.AsyncClient(timeout=upload_timeout) as client:
-            response = await client.post(
-                upload_placeholder.uploadUrl,
-                data=form_data,
-                files={"file": file_tuple},
-            )
-            _handle_upload_errors(response, upload_placeholder.uploadUrl)
+            retries_taken = 0
+            while True:
+                try:
+                    try:
+                        response = await client.post(
+                            upload_placeholder.uploadUrl,
+                            data=form_data,
+                            files={"file": file_tuple},
+                        )
+                    except httpx.RequestError as err:
+                        raise _to_connection_error(err, upload_placeholder.uploadUrl) from err
+                    _raise_for_upload_status(response)
+                    break
+                except (APIConnectionError, APIStatusError) as err:
+                    if not retries.should_retry(retries_taken, err):
+                        raise
+                    await anyio.sleep(retries.delay(retries_taken, err))
+                    retries.rewind()
+                    retries_taken += 1
 
         return UploadCreateEphemeralResponse(uri=upload_placeholder.runwayUri)
 
