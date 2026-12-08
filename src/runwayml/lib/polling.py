@@ -35,10 +35,13 @@ T = TypeVar("T")
 
 POLL_TIME = 6
 POLL_JITTER = 3
+DEFAULT_TIMEOUT = 60 * 30  # 30 minutes: long video generations can exceed 10
+
+_IN_PROGRESS_STATUSES = ("THROTTLED", "PENDING", "RUNNING")
 
 
 class AwaitableTaskResponseMixin:
-    def wait_for_task_output(self, timeout: Union[float, None] = 60 * 10) -> TaskRetrieveResponse:  # type: ignore[empty-body]
+    def wait_for_task_output(self, timeout: Union[float, None] = DEFAULT_TIMEOUT) -> TaskRetrieveResponse:  # type: ignore[empty-body]
         """
         When called, this will block until the task is complete.
 
@@ -46,7 +49,7 @@ class AwaitableTaskResponseMixin:
 
         Args:
           timeout: The maximum amount of time to wait for the task to complete in seconds. If not
-              specified, the default timeout is 10 minutes. Will raise a `TaskTimeoutError` if the
+              specified, the default timeout is 30 minutes. Will raise a `TaskTimeoutError` if the
               task does not complete within the timeout.
 
         Returns:
@@ -60,7 +63,7 @@ class NewTaskCreatedResponse(AwaitableTaskResponseMixin, BaseModel):
 
 
 class AsyncAwaitableTaskResponseMixin:
-    async def wait_for_task_output(self, timeout: Union[float, None] = 60 * 10) -> TaskRetrieveResponse:  # type: ignore[empty-body]
+    async def wait_for_task_output(self, timeout: Union[float, None] = DEFAULT_TIMEOUT) -> TaskRetrieveResponse:  # type: ignore[empty-body]
         """
         When called, this will wait until the task is complete.
 
@@ -68,7 +71,7 @@ class AsyncAwaitableTaskResponseMixin:
 
         Args:
           timeout: The maximum amount of time to wait for the task to complete in seconds. If not
-              specified, the default timeout is 10 minutes. Will raise a `TaskTimeoutError` if the
+              specified, the default timeout is 30 minutes. Will raise a `TaskTimeoutError` if the
               task does not complete within the timeout. Setting this to `None` will wait
               indefinitely (disabling the timeout).
 
@@ -86,7 +89,7 @@ def create_waitable_resource(base_class: Type[T], client: "RunwayML") -> Type[Ne
     class WithClient(base_class):  # type: ignore[valid-type,misc]
         id: str
 
-        def wait_for_task_output(self, timeout: Union[float, None] = 60 * 10) -> TaskRetrieveResponse:
+        def wait_for_task_output(self, timeout: Union[float, None] = DEFAULT_TIMEOUT) -> TaskRetrieveResponse:
             start_time = time.time()
             while True:
                 time.sleep(POLL_TIME + random.random() * POLL_JITTER - POLL_JITTER / 2)
@@ -96,7 +99,7 @@ def create_waitable_resource(base_class: Type[T], client: "RunwayML") -> Type[Ne
                 if task_details.status == "FAILED" or task_details.status == "CANCELLED":
                     raise TaskFailedError(task_details)
                 if timeout is not None and time.time() - start_time > timeout:
-                    raise TaskTimeoutError(task_details)
+                    raise TaskTimeoutError(task_details, timeout)
 
     WithClient.__name__ = base_class.__name__
     WithClient.__qualname__ = base_class.__qualname__
@@ -108,7 +111,7 @@ def create_async_waitable_resource(base_class: Type[T], client: "AsyncRunwayML")
     class WithClient(base_class):  # type: ignore[valid-type,misc]
         id: str
 
-        async def wait_for_task_output(self, timeout: Union[float, None] = 60 * 10) -> TaskRetrieveResponse:
+        async def wait_for_task_output(self, timeout: Union[float, None] = DEFAULT_TIMEOUT) -> TaskRetrieveResponse:
             start_time = anyio.current_time()
             while True:
                 await anyio.sleep(POLL_TIME + random.random() * POLL_JITTER - POLL_JITTER / 2)
@@ -118,7 +121,7 @@ def create_async_waitable_resource(base_class: Type[T], client: "AsyncRunwayML")
                 if task_details.status == "FAILED" or task_details.status == "CANCELLED":
                     raise TaskFailedError(task_details)
                 if timeout is not None and anyio.current_time() - start_time > timeout:
-                    raise TaskTimeoutError(task_details)
+                    raise TaskTimeoutError(task_details, timeout)
 
     WithClient.__name__ = base_class.__name__
     WithClient.__qualname__ = base_class.__qualname__
@@ -132,10 +135,39 @@ class TaskFailedError(Exception):
         super().__init__(f"Task failed")
 
 
+def _format_duration(seconds: float) -> str:
+    if seconds >= 60:
+        minutes = round(seconds / 60, 1)
+        return f"{minutes:g} {'minute' if minutes == 1 else 'minutes'}"
+    rounded = round(seconds, 1)
+    return f"{rounded:g} {'second' if rounded == 1 else 'seconds'}"
+
+
+def _timed_out_message(noun: str, details: object, timeout: Union[float, None], retrieve_call: str) -> str:
+    """Build the timeout error message.
+
+    When the task is still in progress, say so and how to retrieve it, so callers
+    fetch the result instead of creating (and paying for) a new task.
+    """
+    task_id = getattr(details, "id", "")
+    status = getattr(details, "status", "")
+    after = f" after {_format_duration(timeout)}" if timeout is not None else ""
+    if status not in _IN_PROGRESS_STATUSES:
+        return f"Stopped waiting for {noun} {task_id}{after}: unexpected status {status}."
+    progress = getattr(details, "progress", None)
+    progress_text = f" ({round(progress * 100)}% done)" if isinstance(progress, (int, float)) else ""
+    return (
+        f"Stopped waiting for {noun} {task_id}{after}, but it is still {status}{progress_text} "
+        f"and will keep going. Retrieve it later with {retrieve_call}('{task_id}') instead of creating a new one, "
+        f"or pass a longer `timeout` to wait_for_task_output()."
+    )
+
+
 class TaskTimeoutError(Exception):
-    def __init__(self, task_details: TaskRetrieveResponse):
+    def __init__(self, task_details: TaskRetrieveResponse, timeout: Union[float, None] = None):
+        """`timeout` is how long the caller waited, in seconds, for the message."""
         self.task_details = task_details
-        super().__init__(f"Task timed out")
+        super().__init__(_timed_out_message("task", task_details, timeout, "client.tasks.retrieve"))
 
 
 class AwaitablePending(AwaitableTaskResponseMixin, Pending): ...
@@ -201,7 +233,7 @@ def _make_sync_wait_for_task_output(
     """Create a wait_for_task_output method bound to the given client."""
 
     def wait_for_task_output(
-        self: "AwaitableTaskResponseMixin", timeout: Union[float, None] = 60 * 10
+        self: "AwaitableTaskResponseMixin", timeout: Union[float, None] = DEFAULT_TIMEOUT
     ) -> TaskRetrieveResponse:
         start_time = time.time()
         while True:
@@ -212,7 +244,7 @@ def _make_sync_wait_for_task_output(
             if task_details.status == "FAILED" or task_details.status == "CANCELLED":
                 raise TaskFailedError(task_details)
             if timeout is not None and time.time() - start_time > timeout:
-                raise TaskTimeoutError(task_details)
+                raise TaskTimeoutError(task_details, timeout)
 
     return wait_for_task_output
 
@@ -231,7 +263,7 @@ def _make_async_wait_for_task_output(
     """Create an async wait_for_task_output method bound to the given client."""
 
     async def wait_for_task_output(
-        self: "AsyncAwaitableTaskResponseMixin", timeout: Union[float, None] = 60 * 10
+        self: "AsyncAwaitableTaskResponseMixin", timeout: Union[float, None] = DEFAULT_TIMEOUT
     ) -> TaskRetrieveResponse:
         start_time = anyio.current_time()
         while True:
@@ -242,7 +274,7 @@ def _make_async_wait_for_task_output(
             if task_details.status == "FAILED" or task_details.status == "CANCELLED":
                 raise TaskFailedError(task_details)
             if timeout is not None and anyio.current_time() - start_time > timeout:
-                raise TaskTimeoutError(task_details)
+                raise TaskTimeoutError(task_details, timeout)
 
     return wait_for_task_output
 
@@ -261,7 +293,7 @@ def inject_async_wait_method(client: "AsyncRunwayML", response: T) -> T:
 
 
 class AwaitableWorkflowInvocationResponseMixin:
-    def wait_for_task_output(self, timeout: Union[float, None] = 60 * 10) -> WorkflowInvocationRetrieveResponse:  # type: ignore[empty-body]
+    def wait_for_task_output(self, timeout: Union[float, None] = DEFAULT_TIMEOUT) -> WorkflowInvocationRetrieveResponse:  # type: ignore[empty-body]
         """
         When called, this will block until the workflow invocation is complete.
 
@@ -270,7 +302,7 @@ class AwaitableWorkflowInvocationResponseMixin:
 
         Args:
           timeout: The maximum amount of time to wait in seconds. If not specified,
-              the default timeout is 10 minutes. Will raise a
+              the default timeout is 30 minutes. Will raise a
               `WorkflowInvocationTimeoutError` if the invocation does not complete
               within the timeout.
 
@@ -282,7 +314,9 @@ class AwaitableWorkflowInvocationResponseMixin:
 
 
 class AsyncAwaitableWorkflowInvocationResponseMixin:
-    async def wait_for_task_output(self, timeout: Union[float, None] = 60 * 10) -> WorkflowInvocationRetrieveResponse:  # type: ignore[empty-body]
+    async def wait_for_task_output(  # type: ignore[empty-body]
+        self, timeout: Union[float, None] = DEFAULT_TIMEOUT
+    ) -> WorkflowInvocationRetrieveResponse:
         """
         When called, this will wait until the workflow invocation is complete.
 
@@ -291,7 +325,7 @@ class AsyncAwaitableWorkflowInvocationResponseMixin:
 
         Args:
           timeout: The maximum amount of time to wait in seconds. If not specified,
-              the default timeout is 10 minutes. Will raise a
+              the default timeout is 30 minutes. Will raise a
               `WorkflowInvocationTimeoutError` if the invocation does not complete
               within the timeout. Setting this to `None` will wait indefinitely
               (disabling the timeout).
@@ -372,16 +406,21 @@ class WorkflowInvocationFailedError(Exception):
 
 
 class WorkflowInvocationTimeoutError(Exception):
-    def __init__(self, invocation_details: WorkflowInvocationRetrieveResponse):
+    def __init__(self, invocation_details: WorkflowInvocationRetrieveResponse, timeout: Union[float, None] = None):
+        """`timeout` is how long the caller waited, in seconds, for the message."""
         self.invocation_details = invocation_details
-        super().__init__("Workflow invocation timed out")
+        super().__init__(
+            _timed_out_message(
+                "workflow invocation", invocation_details, timeout, "client.workflow_invocations.retrieve"
+            )
+        )
 
 
 def _make_sync_wait_for_workflow_invocation_output(
     client: "RunwayML",
 ) -> Callable[["AwaitableWorkflowInvocationResponseMixin", Union[float, None]], WorkflowInvocationRetrieveResponse]:
     def wait_for_task_output(
-        self: "AwaitableWorkflowInvocationResponseMixin", timeout: Union[float, None] = 60 * 10
+        self: "AwaitableWorkflowInvocationResponseMixin", timeout: Union[float, None] = DEFAULT_TIMEOUT
     ) -> WorkflowInvocationRetrieveResponse:
         start_time = time.time()
         while True:
@@ -392,7 +431,7 @@ def _make_sync_wait_for_workflow_invocation_output(
             if details.status == "FAILED" or details.status == "CANCELLED":
                 raise WorkflowInvocationFailedError(details)
             if timeout is not None and time.time() - start_time > timeout:
-                raise WorkflowInvocationTimeoutError(details)
+                raise WorkflowInvocationTimeoutError(details, timeout)
 
     return wait_for_task_output
 
@@ -413,7 +452,7 @@ def _make_async_wait_for_workflow_invocation_output(
     Coroutine[None, None, WorkflowInvocationRetrieveResponse],
 ]:
     async def wait_for_task_output(
-        self: "AsyncAwaitableWorkflowInvocationResponseMixin", timeout: Union[float, None] = 60 * 10
+        self: "AsyncAwaitableWorkflowInvocationResponseMixin", timeout: Union[float, None] = DEFAULT_TIMEOUT
     ) -> WorkflowInvocationRetrieveResponse:
         start_time = anyio.current_time()
         while True:
@@ -424,7 +463,7 @@ def _make_async_wait_for_workflow_invocation_output(
             if details.status == "FAILED" or details.status == "CANCELLED":
                 raise WorkflowInvocationFailedError(details)
             if timeout is not None and anyio.current_time() - start_time > timeout:
-                raise WorkflowInvocationTimeoutError(details)
+                raise WorkflowInvocationTimeoutError(details, timeout)
 
     return wait_for_task_output
 
