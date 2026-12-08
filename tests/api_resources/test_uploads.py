@@ -14,11 +14,11 @@ import pytest
 from respx import MockRouter
 
 from runwayml import RunwayML, AsyncRunwayML, APIStatusError, APITimeoutError, APIConnectionError
-from runwayml.resources.uploads import _UploadRetries
+from runwayml.lib.upload_retry import UploadRetries
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
 sample_file = Path(__file__).parent.parent / "sample_file.txt"
-_ORIGINAL_DELAY = _UploadRetries.delay
+_ORIGINAL_DELAY = UploadRetries.delay
 
 
 class TestUploads:
@@ -164,7 +164,7 @@ def _zero_delay(*_args: object) -> float:
 
 @pytest.fixture(autouse=True)
 def no_retry_sleep(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(_UploadRetries, "delay", _zero_delay)
+    monkeypatch.setattr(UploadRetries, "delay", _zero_delay)
 
 
 class TestUploadRetries:
@@ -291,7 +291,7 @@ class TestAsyncUploadRetries:
 
 
 def test_retry_delay_honors_retry_after(client: RunwayML) -> None:
-    retries = _UploadRetries.__new__(_UploadRetries)
+    retries = UploadRetries.__new__(UploadRetries)
     retries._client = client
     error = APIStatusError(
         "Upload failed with status 429",
