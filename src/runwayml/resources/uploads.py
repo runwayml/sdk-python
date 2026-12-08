@@ -21,8 +21,8 @@ from .._response import (
     async_to_raw_response_wrapper,
     async_to_streamed_response_wrapper,
 )
-from .._exceptions import APIStatusError, APITimeoutError, APIConnectionError
 from .._base_client import make_request_options
+from ..lib.upload_retry import upload_with_retries, async_upload_with_retries
 from ..types.upload_create_ephemeral_response import UploadCreateEphemeralResponse
 
 
@@ -114,25 +114,6 @@ def _get_upload_timeout(
     return timeout
 
 
-def _handle_upload_errors(response: httpx.Response, upload_url: str) -> None:
-    """Handle upload errors consistently."""
-    upload_request = httpx.Request("POST", httpx.URL(upload_url))
-    try:
-        response.raise_for_status()
-    except httpx.TimeoutException as err:
-        request = getattr(err, "request", upload_request)
-        raise APITimeoutError(request=request) from err
-    except httpx.RequestError as err:
-        request = getattr(err, "request", upload_request)
-        raise APIConnectionError(message=str(err), request=request) from err
-    except httpx.HTTPStatusError as err:
-        raise APIStatusError(
-            message=f"Upload failed with status {err.response.status_code}",
-            response=err.response,
-            body=err.response.text,
-        ) from err
-
-
 __all__ = ["UploadsResource", "AsyncUploadsResource"]
 
 
@@ -208,12 +189,16 @@ class UploadsResource(SyncAPIResource):
         upload_timeout = _get_upload_timeout(timeout, self._client.timeout)
 
         with httpx.Client(timeout=upload_timeout) as client:
-            response = client.post(
+            upload_with_retries(
+                self._client,
                 upload_placeholder.uploadUrl,
-                data=form_data,
-                files={"file": file_tuple},
+                file_tuple,
+                lambda: client.post(
+                    upload_placeholder.uploadUrl,
+                    data=form_data,
+                    files={"file": file_tuple},
+                ),
             )
-            _handle_upload_errors(response, upload_placeholder.uploadUrl)
 
         return UploadCreateEphemeralResponse(uri=upload_placeholder.runwayUri)
 
@@ -290,12 +275,16 @@ class AsyncUploadsResource(AsyncAPIResource):
         upload_timeout = _get_upload_timeout(timeout, self._client.timeout)
 
         async with httpx.AsyncClient(timeout=upload_timeout) as client:
-            response = await client.post(
+            await async_upload_with_retries(
+                self._client,
                 upload_placeholder.uploadUrl,
-                data=form_data,
-                files={"file": file_tuple},
+                file_tuple,
+                lambda: client.post(
+                    upload_placeholder.uploadUrl,
+                    data=form_data,
+                    files={"file": file_tuple},
+                ),
             )
-            _handle_upload_errors(response, upload_placeholder.uploadUrl)
 
         return UploadCreateEphemeralResponse(uri=upload_placeholder.runwayUri)
 
