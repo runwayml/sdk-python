@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+from typing_extensions import Literal
+
 import httpx
 
-from .._types import Body, Query, Headers, NotGiven, not_given
+from ..types import model_catalog_list_params
+from .._types import Body, Omit, Query, Headers, NotGiven, omit, not_given
+from .._utils import maybe_transform, async_maybe_transform
 from .._compat import cached_property
 from .._resource import SyncAPIResource, AsyncAPIResource
 from .._response import (
@@ -42,6 +46,10 @@ class ModelCatalogResource(SyncAPIResource):
     def list(
         self,
         *,
+        endpoint: str | Omit = omit,
+        include_price: Literal["true", "false"] | Omit = omit,
+        include_schema: Literal["true", "false"] | Omit = omit,
+        model: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -64,11 +72,44 @@ class ModelCatalogResource(SyncAPIResource):
         request or the moment run afterwards, at submission, and refuse with their own
         errors: the caller's region, the organization's country lock, daily task limits,
         credits, and provider outages.
+
+        Args:
+          endpoint: Filter entries to a single generation endpoint path (for example
+              `/v1/text_to_image`). Returns 400 if the endpoint is unknown.
+
+          include_price: When `true`, include advertised credit pricing (`price`) for each `available`
+              advertised entry.
+
+          include_schema: When `true`, include a draft-2020-12 JSON Schema (`inputSchema`) for each
+              `available` advertised entry. Covers static request shape; submit-time asset,
+              cross-field, and policy checks still apply.
+
+          model: Filter entries to a single `model` request name (for example `gen4_image`).
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
         """
         return self._get(
             "/v1/model_catalog",
             options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=maybe_transform(
+                    {
+                        "endpoint": endpoint,
+                        "include_price": include_price,
+                        "include_schema": include_schema,
+                        "model": model,
+                    },
+                    model_catalog_list_params.ModelCatalogListParams,
+                ),
             ),
             cast_to=ModelCatalogListResponse,
         )
@@ -97,6 +138,10 @@ class AsyncModelCatalogResource(AsyncAPIResource):
     async def list(
         self,
         *,
+        endpoint: str | Omit = omit,
+        include_price: Literal["true", "false"] | Omit = omit,
+        include_schema: Literal["true", "false"] | Omit = omit,
+        model: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -119,11 +164,44 @@ class AsyncModelCatalogResource(AsyncAPIResource):
         request or the moment run afterwards, at submission, and refuse with their own
         errors: the caller's region, the organization's country lock, daily task limits,
         credits, and provider outages.
+
+        Args:
+          endpoint: Filter entries to a single generation endpoint path (for example
+              `/v1/text_to_image`). Returns 400 if the endpoint is unknown.
+
+          include_price: When `true`, include advertised credit pricing (`price`) for each `available`
+              advertised entry.
+
+          include_schema: When `true`, include a draft-2020-12 JSON Schema (`inputSchema`) for each
+              `available` advertised entry. Covers static request shape; submit-time asset,
+              cross-field, and policy checks still apply.
+
+          model: Filter entries to a single `model` request name (for example `gen4_image`).
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
         """
         return await self._get(
             "/v1/model_catalog",
             options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=await async_maybe_transform(
+                    {
+                        "endpoint": endpoint,
+                        "include_price": include_price,
+                        "include_schema": include_schema,
+                        "model": model,
+                    },
+                    model_catalog_list_params.ModelCatalogListParams,
+                ),
             ),
             cast_to=ModelCatalogListResponse,
         )

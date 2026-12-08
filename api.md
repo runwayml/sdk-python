@@ -495,7 +495,7 @@ from runwayml.types import ModelCatalogListResponse
 
 Methods:
 
-- <code title="get /v1/model_catalog">client.model_catalog.<a href="./src/runwayml/resources/model_catalog.py">list</a>() -> <a href="./src/runwayml/types/model_catalog_list_response.py">ModelCatalogListResponse</a></code>
+- <code title="get /v1/model_catalog">client.model_catalog.<a href="./src/runwayml/resources/model_catalog.py">list</a>(\*\*<a href="src/runwayml/types/model_catalog_list_params.py">params</a>) -> <a href="./src/runwayml/types/model_catalog_list_response.py">ModelCatalogListResponse</a></code>
 
 # WorkflowInvocations
 

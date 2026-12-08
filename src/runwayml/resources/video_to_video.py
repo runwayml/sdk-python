@@ -1101,6 +1101,200 @@ class VideoToVideoResource(SyncAPIResource):
         """
         ...
 
+    @overload
+    def create(
+        self,
+        *,
+        model: Literal["happywan"],
+        prompt_text: str,
+        prompt_video: str,
+        audio: bool | Omit = omit,
+        duration: int | Omit = omit,
+        mode: Literal["reference", "edit", "extend"] | Omit = omit,
+        ratio: Literal[
+            "992:432",
+            "854:480",
+            "752:560",
+            "640:640",
+            "560:752",
+            "480:854",
+            "1470:630",
+            "1280:720",
+            "1112:834",
+            "960:960",
+            "834:1112",
+            "720:1280",
+            "2206:946",
+            "1920:1080",
+            "1664:1248",
+            "1440:1440",
+            "1248:1664",
+            "1080:1920",
+            "auto_480p",
+            "auto_720p",
+            "auto_1080p",
+        ]
+        | Omit = omit,
+        reference_audio: Iterable[video_to_video_create_params.HappywanReferenceAudio] | Omit = omit,
+        references: Iterable[video_to_video_create_params.HappywanReference] | Omit = omit,
+        reference_videos: Iterable[video_to_video_create_params.HappywanReferenceVideo] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> NewTaskCreatedResponse:
+        """
+        This endpoint will start a new task to generate a video from a video.
+
+        Args:
+          prompt_text: A text prompt describing the output. Refer to inputs as Image 1, Video 1 or
+              Audio 1, numbered in the order you add each type.
+
+          prompt_video: A HTTPS URL, Runway upload URI, or base64 data URI (e.g.
+              `data:video/mp4;base64,...`, up to 5MB) containing an encoded video. See
+              [our docs](/assets/inputs#videos) on video inputs for more information.
+
+          audio: Whether to generate audio with the video.
+
+          duration: The number of seconds of duration for the output video. May not be provided when
+              `mode` is `edit`.
+
+          mode: How the input video is used. `reference` (the default) generates a new video
+              with the input video as context, beside any other references. `edit` changes the
+              input video in place: the output follows its length and framing, so `duration`
+              may not be provided and `ratio` only picks the quality tier (`auto_480p`,
+              `auto_720p` or `auto_1080p`). `extend` generates new footage before or after the
+              input video, as the prompt says, for `duration` seconds; it follows the input's
+              framing, so `ratio` only picks the quality tier, and it takes no other
+              references.
+
+          ratio: The resolution of the output video, as `<width>:<height>`, or `auto_480p`,
+              `auto_720p` or `auto_1080p` to follow the framing of the inputs at that quality
+              tier. When `mode` is `edit` or `extend`, only `auto_480p`, `auto_720p`, or
+              `auto_1080p` may be provided.
+
+          reference_audio: An optional array of audio references, each 2 to 45 seconds long. The combined
+              duration across all audio references must not exceed 45 seconds. Not allowed
+              when `mode` is `extend`.
+
+          references: Images of characters, objects or styles to use in the video (up to 50). See
+              [our docs](/assets/inputs#images) on image inputs for more information. Not
+              allowed when `mode` is `extend`.
+
+          reference_videos: An optional array of video references, each 2 to 45 seconds long. The combined
+              duration across all video references must not exceed 45 seconds. See
+              [our docs](/assets/inputs#videos) on video inputs for more information. Only
+              allowed when `mode` is `reference`.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        ...
+
+    @overload
+    def create(
+        self,
+        *,
+        model: Literal["happywan_prime"],
+        prompt_text: str,
+        prompt_video: str,
+        audio: bool | Omit = omit,
+        duration: int | Omit = omit,
+        mode: Literal["reference", "edit", "extend"] | Omit = omit,
+        ratio: Literal[
+            "992:432",
+            "854:480",
+            "752:560",
+            "640:640",
+            "560:752",
+            "480:854",
+            "1470:630",
+            "1280:720",
+            "1112:834",
+            "960:960",
+            "834:1112",
+            "720:1280",
+            "2206:946",
+            "1920:1080",
+            "1664:1248",
+            "1440:1440",
+            "1248:1664",
+            "1080:1920",
+            "auto_480p",
+            "auto_720p",
+            "auto_1080p",
+        ]
+        | Omit = omit,
+        reference_audio: Iterable[video_to_video_create_params.HappywanPrimeReferenceAudio] | Omit = omit,
+        references: Iterable[video_to_video_create_params.HappywanPrimeReference] | Omit = omit,
+        reference_videos: Iterable[video_to_video_create_params.HappywanPrimeReferenceVideo] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> NewTaskCreatedResponse:
+        """
+        This endpoint will start a new task to generate a video from a video.
+
+        Args:
+          prompt_text: A text prompt describing the output. Refer to inputs as Image 1, Video 1 or
+              Audio 1, numbered in the order you add each type.
+
+          prompt_video: A HTTPS URL, Runway upload URI, or base64 data URI (e.g.
+              `data:video/mp4;base64,...`, up to 5MB) containing an encoded video. See
+              [our docs](/assets/inputs#videos) on video inputs for more information.
+
+          audio: Whether to generate audio with the video.
+
+          duration: The number of seconds of duration for the output video. May not be provided when
+              `mode` is `edit`.
+
+          mode: How the input video is used. `reference` (the default) generates a new video
+              with the input video as context, beside any other references. `edit` changes the
+              input video in place: the output follows its length and framing, so `duration`
+              may not be provided and `ratio` only picks the quality tier (`auto_480p`,
+              `auto_720p` or `auto_1080p`). `extend` generates new footage before or after the
+              input video, as the prompt says, for `duration` seconds; it follows the input's
+              framing, so `ratio` only picks the quality tier, and it takes no other
+              references.
+
+          ratio: The resolution of the output video, as `<width>:<height>`, or `auto_480p`,
+              `auto_720p` or `auto_1080p` to follow the framing of the inputs at that quality
+              tier. When `mode` is `edit` or `extend`, only `auto_480p`, `auto_720p`, or
+              `auto_1080p` may be provided.
+
+          reference_audio: An optional array of audio references, each 2 to 45 seconds long. The combined
+              duration across all audio references must not exceed 45 seconds. Not allowed
+              when `mode` is `extend`.
+
+          references: Images of characters, objects or styles to use in the video (up to 50). See
+              [our docs](/assets/inputs#images) on image inputs for more information. Not
+              allowed when `mode` is `extend`.
+
+          reference_videos: An optional array of video references, each 2 to 45 seconds long. The combined
+              duration across all video references must not exceed 45 seconds. See
+              [our docs](/assets/inputs#videos) on video inputs for more information. Only
+              allowed when `mode` is `reference`.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        ...
+
     @required_args(
         ["model", "video_uri"],
         ["model", "prompt_text", "prompt_video"],
@@ -1126,7 +1320,9 @@ class VideoToVideoResource(SyncAPIResource):
         | Literal["kling_4_flash"]
         | Literal["hailuo3_highspeed"]
         | Literal["hailuo3_lite"]
-        | Literal["seedance2_5_flash"],
+        | Literal["seedance2_5_flash"]
+        | Literal["happywan"]
+        | Literal["happywan_prime"],
         video_uri: str | Omit = omit,
         content_moderation: video_to_video_create_params.Variant0ContentModeration | Omit = omit,
         keyframes: Iterable[video_to_video_create_params.Variant0Keyframe] | Omit = omit,
@@ -1237,6 +1433,29 @@ class VideoToVideoResource(SyncAPIResource):
             "834:1112",
             "720:1280",
         ]
+        | Literal[
+            "992:432",
+            "854:480",
+            "752:560",
+            "640:640",
+            "560:752",
+            "480:854",
+            "1470:630",
+            "1280:720",
+            "1112:834",
+            "960:960",
+            "834:1112",
+            "720:1280",
+            "2206:946",
+            "1920:1080",
+            "1664:1248",
+            "1440:1440",
+            "1248:1664",
+            "1080:1920",
+            "auto_480p",
+            "auto_720p",
+            "auto_1080p",
+        ]
         | Omit = omit,
         seed: int | Omit = omit,
         target_aspect_ratio: Literal["16:9", "4:3", "3:2", "1:1", "2:3", "3:4", "9:16", "21:9"] | Omit = omit,
@@ -1261,6 +1480,8 @@ class VideoToVideoResource(SyncAPIResource):
         | Iterable[video_to_video_create_params.Hailuo3HighspeedReference]
         | Iterable[video_to_video_create_params.Hailuo3LiteReference]
         | Iterable[video_to_video_create_params.Seedance2_5FlashReference]
+        | Iterable[video_to_video_create_params.HappywanReference]
+        | Iterable[video_to_video_create_params.HappywanPrimeReference]
         | Omit = omit,
         duration: int | Union[int, Literal["auto"]] | Union[Literal["auto"], int] | Omit = omit,
         reference_audio: Iterable[video_to_video_create_params.Hailuo3ReferenceAudio]
@@ -1271,6 +1492,8 @@ class VideoToVideoResource(SyncAPIResource):
         | Iterable[video_to_video_create_params.Hailuo3HighspeedReferenceAudio]
         | Iterable[video_to_video_create_params.Hailuo3LiteReferenceAudio]
         | Iterable[video_to_video_create_params.Seedance2_5FlashReferenceAudio]
+        | Iterable[video_to_video_create_params.HappywanReferenceAudio]
+        | Iterable[video_to_video_create_params.HappywanPrimeReferenceAudio]
         | Omit = omit,
         reference_videos: Iterable[video_to_video_create_params.Hailuo3ReferenceVideo]
         | Iterable[video_to_video_create_params.Seedance2ReferenceVideo]
@@ -1282,6 +1505,8 @@ class VideoToVideoResource(SyncAPIResource):
         | Iterable[video_to_video_create_params.Hailuo3HighspeedReferenceVideo]
         | Iterable[video_to_video_create_params.Hailuo3LiteReferenceVideo]
         | Iterable[video_to_video_create_params.Seedance2_5FlashReferenceVideo]
+        | Iterable[video_to_video_create_params.HappywanReferenceVideo]
+        | Iterable[video_to_video_create_params.HappywanPrimeReferenceVideo]
         | Omit = omit,
         resolution: Literal["768p", "2k", "768P", "2K"]
         | Literal["360p", "720p", "1080p", "4k"]
@@ -1289,7 +1514,7 @@ class VideoToVideoResource(SyncAPIResource):
         | Omit = omit,
         audio: bool | Omit = omit,
         bitrate: Literal["standard", "high"] | Omit = omit,
-        mode: Literal["reference", "extend", "edit"] | Omit = omit,
+        mode: Literal["reference", "extend", "edit"] | Literal["reference", "edit", "extend"] | Omit = omit,
         draft: bool | Omit = omit,
         hdr: bool | Omit = omit,
         prompt_image: Union[str, Iterable[object]] | Omit = omit,
@@ -2408,6 +2633,200 @@ class AsyncVideoToVideoResource(AsyncAPIResource):
         """
         ...
 
+    @overload
+    async def create(
+        self,
+        *,
+        model: Literal["happywan"],
+        prompt_text: str,
+        prompt_video: str,
+        audio: bool | Omit = omit,
+        duration: int | Omit = omit,
+        mode: Literal["reference", "edit", "extend"] | Omit = omit,
+        ratio: Literal[
+            "992:432",
+            "854:480",
+            "752:560",
+            "640:640",
+            "560:752",
+            "480:854",
+            "1470:630",
+            "1280:720",
+            "1112:834",
+            "960:960",
+            "834:1112",
+            "720:1280",
+            "2206:946",
+            "1920:1080",
+            "1664:1248",
+            "1440:1440",
+            "1248:1664",
+            "1080:1920",
+            "auto_480p",
+            "auto_720p",
+            "auto_1080p",
+        ]
+        | Omit = omit,
+        reference_audio: Iterable[video_to_video_create_params.HappywanReferenceAudio] | Omit = omit,
+        references: Iterable[video_to_video_create_params.HappywanReference] | Omit = omit,
+        reference_videos: Iterable[video_to_video_create_params.HappywanReferenceVideo] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> AsyncNewTaskCreatedResponse:
+        """
+        This endpoint will start a new task to generate a video from a video.
+
+        Args:
+          prompt_text: A text prompt describing the output. Refer to inputs as Image 1, Video 1 or
+              Audio 1, numbered in the order you add each type.
+
+          prompt_video: A HTTPS URL, Runway upload URI, or base64 data URI (e.g.
+              `data:video/mp4;base64,...`, up to 5MB) containing an encoded video. See
+              [our docs](/assets/inputs#videos) on video inputs for more information.
+
+          audio: Whether to generate audio with the video.
+
+          duration: The number of seconds of duration for the output video. May not be provided when
+              `mode` is `edit`.
+
+          mode: How the input video is used. `reference` (the default) generates a new video
+              with the input video as context, beside any other references. `edit` changes the
+              input video in place: the output follows its length and framing, so `duration`
+              may not be provided and `ratio` only picks the quality tier (`auto_480p`,
+              `auto_720p` or `auto_1080p`). `extend` generates new footage before or after the
+              input video, as the prompt says, for `duration` seconds; it follows the input's
+              framing, so `ratio` only picks the quality tier, and it takes no other
+              references.
+
+          ratio: The resolution of the output video, as `<width>:<height>`, or `auto_480p`,
+              `auto_720p` or `auto_1080p` to follow the framing of the inputs at that quality
+              tier. When `mode` is `edit` or `extend`, only `auto_480p`, `auto_720p`, or
+              `auto_1080p` may be provided.
+
+          reference_audio: An optional array of audio references, each 2 to 45 seconds long. The combined
+              duration across all audio references must not exceed 45 seconds. Not allowed
+              when `mode` is `extend`.
+
+          references: Images of characters, objects or styles to use in the video (up to 50). See
+              [our docs](/assets/inputs#images) on image inputs for more information. Not
+              allowed when `mode` is `extend`.
+
+          reference_videos: An optional array of video references, each 2 to 45 seconds long. The combined
+              duration across all video references must not exceed 45 seconds. See
+              [our docs](/assets/inputs#videos) on video inputs for more information. Only
+              allowed when `mode` is `reference`.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        ...
+
+    @overload
+    async def create(
+        self,
+        *,
+        model: Literal["happywan_prime"],
+        prompt_text: str,
+        prompt_video: str,
+        audio: bool | Omit = omit,
+        duration: int | Omit = omit,
+        mode: Literal["reference", "edit", "extend"] | Omit = omit,
+        ratio: Literal[
+            "992:432",
+            "854:480",
+            "752:560",
+            "640:640",
+            "560:752",
+            "480:854",
+            "1470:630",
+            "1280:720",
+            "1112:834",
+            "960:960",
+            "834:1112",
+            "720:1280",
+            "2206:946",
+            "1920:1080",
+            "1664:1248",
+            "1440:1440",
+            "1248:1664",
+            "1080:1920",
+            "auto_480p",
+            "auto_720p",
+            "auto_1080p",
+        ]
+        | Omit = omit,
+        reference_audio: Iterable[video_to_video_create_params.HappywanPrimeReferenceAudio] | Omit = omit,
+        references: Iterable[video_to_video_create_params.HappywanPrimeReference] | Omit = omit,
+        reference_videos: Iterable[video_to_video_create_params.HappywanPrimeReferenceVideo] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> AsyncNewTaskCreatedResponse:
+        """
+        This endpoint will start a new task to generate a video from a video.
+
+        Args:
+          prompt_text: A text prompt describing the output. Refer to inputs as Image 1, Video 1 or
+              Audio 1, numbered in the order you add each type.
+
+          prompt_video: A HTTPS URL, Runway upload URI, or base64 data URI (e.g.
+              `data:video/mp4;base64,...`, up to 5MB) containing an encoded video. See
+              [our docs](/assets/inputs#videos) on video inputs for more information.
+
+          audio: Whether to generate audio with the video.
+
+          duration: The number of seconds of duration for the output video. May not be provided when
+              `mode` is `edit`.
+
+          mode: How the input video is used. `reference` (the default) generates a new video
+              with the input video as context, beside any other references. `edit` changes the
+              input video in place: the output follows its length and framing, so `duration`
+              may not be provided and `ratio` only picks the quality tier (`auto_480p`,
+              `auto_720p` or `auto_1080p`). `extend` generates new footage before or after the
+              input video, as the prompt says, for `duration` seconds; it follows the input's
+              framing, so `ratio` only picks the quality tier, and it takes no other
+              references.
+
+          ratio: The resolution of the output video, as `<width>:<height>`, or `auto_480p`,
+              `auto_720p` or `auto_1080p` to follow the framing of the inputs at that quality
+              tier. When `mode` is `edit` or `extend`, only `auto_480p`, `auto_720p`, or
+              `auto_1080p` may be provided.
+
+          reference_audio: An optional array of audio references, each 2 to 45 seconds long. The combined
+              duration across all audio references must not exceed 45 seconds. Not allowed
+              when `mode` is `extend`.
+
+          references: Images of characters, objects or styles to use in the video (up to 50). See
+              [our docs](/assets/inputs#images) on image inputs for more information. Not
+              allowed when `mode` is `extend`.
+
+          reference_videos: An optional array of video references, each 2 to 45 seconds long. The combined
+              duration across all video references must not exceed 45 seconds. See
+              [our docs](/assets/inputs#videos) on video inputs for more information. Only
+              allowed when `mode` is `reference`.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        ...
+
     @required_args(
         ["model", "video_uri"],
         ["model", "prompt_text", "prompt_video"],
@@ -2433,7 +2852,9 @@ class AsyncVideoToVideoResource(AsyncAPIResource):
         | Literal["kling_4_flash"]
         | Literal["hailuo3_highspeed"]
         | Literal["hailuo3_lite"]
-        | Literal["seedance2_5_flash"],
+        | Literal["seedance2_5_flash"]
+        | Literal["happywan"]
+        | Literal["happywan_prime"],
         video_uri: str | Omit = omit,
         content_moderation: video_to_video_create_params.Variant0ContentModeration | Omit = omit,
         keyframes: Iterable[video_to_video_create_params.Variant0Keyframe] | Omit = omit,
@@ -2544,6 +2965,29 @@ class AsyncVideoToVideoResource(AsyncAPIResource):
             "834:1112",
             "720:1280",
         ]
+        | Literal[
+            "992:432",
+            "854:480",
+            "752:560",
+            "640:640",
+            "560:752",
+            "480:854",
+            "1470:630",
+            "1280:720",
+            "1112:834",
+            "960:960",
+            "834:1112",
+            "720:1280",
+            "2206:946",
+            "1920:1080",
+            "1664:1248",
+            "1440:1440",
+            "1248:1664",
+            "1080:1920",
+            "auto_480p",
+            "auto_720p",
+            "auto_1080p",
+        ]
         | Omit = omit,
         seed: int | Omit = omit,
         target_aspect_ratio: Literal["16:9", "4:3", "3:2", "1:1", "2:3", "3:4", "9:16", "21:9"] | Omit = omit,
@@ -2568,6 +3012,8 @@ class AsyncVideoToVideoResource(AsyncAPIResource):
         | Iterable[video_to_video_create_params.Hailuo3HighspeedReference]
         | Iterable[video_to_video_create_params.Hailuo3LiteReference]
         | Iterable[video_to_video_create_params.Seedance2_5FlashReference]
+        | Iterable[video_to_video_create_params.HappywanReference]
+        | Iterable[video_to_video_create_params.HappywanPrimeReference]
         | Omit = omit,
         duration: int | Union[int, Literal["auto"]] | Union[Literal["auto"], int] | Omit = omit,
         reference_audio: Iterable[video_to_video_create_params.Hailuo3ReferenceAudio]
@@ -2578,6 +3024,8 @@ class AsyncVideoToVideoResource(AsyncAPIResource):
         | Iterable[video_to_video_create_params.Hailuo3HighspeedReferenceAudio]
         | Iterable[video_to_video_create_params.Hailuo3LiteReferenceAudio]
         | Iterable[video_to_video_create_params.Seedance2_5FlashReferenceAudio]
+        | Iterable[video_to_video_create_params.HappywanReferenceAudio]
+        | Iterable[video_to_video_create_params.HappywanPrimeReferenceAudio]
         | Omit = omit,
         reference_videos: Iterable[video_to_video_create_params.Hailuo3ReferenceVideo]
         | Iterable[video_to_video_create_params.Seedance2ReferenceVideo]
@@ -2589,6 +3037,8 @@ class AsyncVideoToVideoResource(AsyncAPIResource):
         | Iterable[video_to_video_create_params.Hailuo3HighspeedReferenceVideo]
         | Iterable[video_to_video_create_params.Hailuo3LiteReferenceVideo]
         | Iterable[video_to_video_create_params.Seedance2_5FlashReferenceVideo]
+        | Iterable[video_to_video_create_params.HappywanReferenceVideo]
+        | Iterable[video_to_video_create_params.HappywanPrimeReferenceVideo]
         | Omit = omit,
         resolution: Literal["768p", "2k", "768P", "2K"]
         | Literal["360p", "720p", "1080p", "4k"]
@@ -2596,7 +3046,7 @@ class AsyncVideoToVideoResource(AsyncAPIResource):
         | Omit = omit,
         audio: bool | Omit = omit,
         bitrate: Literal["standard", "high"] | Omit = omit,
-        mode: Literal["reference", "extend", "edit"] | Omit = omit,
+        mode: Literal["reference", "extend", "edit"] | Literal["reference", "edit", "extend"] | Omit = omit,
         draft: bool | Omit = omit,
         hdr: bool | Omit = omit,
         prompt_image: Union[str, Iterable[object]] | Omit = omit,

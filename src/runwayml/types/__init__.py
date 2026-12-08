@@ -38,6 +38,7 @@ from .document_create_response import DocumentCreateResponse as DocumentCreateRe
 from .recipe_product_ad_params import RecipeProductAdParams as RecipeProductAdParams
 from .router_retrieve_response import RouterRetrieveResponse as RouterRetrieveResponse
 from .avatar_get_usage_response import AvatarGetUsageResponse as AvatarGetUsageResponse
+from .model_catalog_list_params import ModelCatalogListParams as ModelCatalogListParams
 from .recipe_product_ugc_params import RecipeProductUgcParams as RecipeProductUgcParams
 from .avatar_video_create_params import AvatarVideoCreateParams as AvatarVideoCreateParams
 from .document_retrieve_response import DocumentRetrieveResponse as DocumentRetrieveResponse

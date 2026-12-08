@@ -32,6 +32,8 @@ class Metadata(BaseModel):
 
     ad_revision_number: Optional[str] = FieldInfo(alias="Ad revision number", default=None)
 
+    ad_sync_batch_id: Optional[str] = FieldInfo(alias="Ad sync batch ID", default=None)
+
     ad_sync_end_date: Optional[str] = FieldInfo(alias="Ad sync end date", default=None)
 
     ad_sync_run_id: Optional[str] = FieldInfo(alias="Ad sync run ID", default=None)
@@ -210,6 +212,8 @@ class Metadata(BaseModel):
 
     provider: Optional[str] = FieldInfo(alias="Provider", default=None)
 
+    reactivated: Optional[bool] = FieldInfo(alias="Reactivated", default=None)
+
     read_or_write: Optional[str] = FieldInfo(alias="Read or write", default=None)
 
     reason: Optional[str] = FieldInfo(alias="Reason", default=None)
@@ -379,6 +383,7 @@ class AuditLogListResponse(BaseModel):
         "GenerationCreated",
         "StudioSessionOpened",
         "AppStudioAiRunOpened",
+        "AppStudioConnectorRunOpened",
         "AppStudioAppCreated",
         "AppStudioAppPublished",
         "AppStudioAppVisibilityChanged",
