@@ -1,13 +1,57 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Optional
+from typing import Dict, List, Optional
 from typing_extensions import Literal
 
 from pydantic import Field as FieldInfo
 
 from .._models import BaseModel
 
-__all__ = ["ModelCatalogListResponse", "Model", "ModelEntry", "UngroupedEntry"]
+__all__ = [
+    "ModelCatalogListResponse",
+    "Model",
+    "ModelEntry",
+    "ModelEntryPrice",
+    "UngroupedEntry",
+    "UngroupedEntryPrice",
+]
+
+
+class ModelEntryPrice(BaseModel):
+    """Advertised credit pricing for a model on this endpoint."""
+
+    credits: float
+    """Base or default rate in the declared unit.
+
+    Caller-selected options such as audio, higher resolutions, reference inputs, or
+    per-task minimums can increase cost.
+    """
+
+    unit: Literal[
+        "credits_per_second",
+        "credits_per_image",
+        "credits_per_mesh",
+        "credits_per_frame",
+        "credits_per_input_character",
+        "credits_per_output_second",
+        "credits_per_input_second",
+    ]
+    """The billing unit that `credits` is quoted in."""
+
+    default_credits: Optional[float] = FieldInfo(alias="defaultCredits", default=None)
+    """Charge in credits when the request omits the billable quantity."""
+
+    maximum_credits: Optional[float] = FieldInfo(alias="maximumCredits", default=None)
+    """Highest rate in the declared unit when caller-selected options change the rate."""
+
+    minimum_credits: Optional[float] = FieldInfo(alias="minimumCredits", default=None)
+    """Known request-level minimum charge in credits."""
+
+    quantity_rounding: Optional[Literal["floor", "ceil"]] = FieldInfo(alias="quantityRounding", default=None)
+    """Rounding applied after dividing the billable quantity by `unitsPerCharge`."""
+
+    units_per_charge: Optional[float] = FieldInfo(alias="unitsPerCharge", default=None)
+    """Quantity of the declared unit covered by each `credits` charge; defaults to 1."""
 
 
 class ModelEntry(BaseModel):
@@ -29,6 +73,16 @@ class ModelEntry(BaseModel):
     value not yet announced is never `gated`. Admission does not cover the checks a
     request meets later at submission, which refuse with their own errors.
     """
+
+    input_schema: Optional[Dict[str, object]] = FieldInfo(alias="inputSchema", default=None)
+    """
+    JSON Schema (draft-2020-12) for the request body accepted by `path` for this
+    `model` value, tailored to the organization’s enabled features. Omitted unless
+    `includeSchema=true` on an `available` advertised entry.
+    """
+
+    price: Optional[ModelEntryPrice] = None
+    """Advertised credit pricing for a model on this endpoint."""
 
     reason: Optional[str] = None
     """Why a request for a gated model would be refused."""
@@ -61,6 +115,43 @@ class Model(BaseModel):
     """The model's display name."""
 
 
+class UngroupedEntryPrice(BaseModel):
+    """Advertised credit pricing for a model on this endpoint."""
+
+    credits: float
+    """Base or default rate in the declared unit.
+
+    Caller-selected options such as audio, higher resolutions, reference inputs, or
+    per-task minimums can increase cost.
+    """
+
+    unit: Literal[
+        "credits_per_second",
+        "credits_per_image",
+        "credits_per_mesh",
+        "credits_per_frame",
+        "credits_per_input_character",
+        "credits_per_output_second",
+        "credits_per_input_second",
+    ]
+    """The billing unit that `credits` is quoted in."""
+
+    default_credits: Optional[float] = FieldInfo(alias="defaultCredits", default=None)
+    """Charge in credits when the request omits the billable quantity."""
+
+    maximum_credits: Optional[float] = FieldInfo(alias="maximumCredits", default=None)
+    """Highest rate in the declared unit when caller-selected options change the rate."""
+
+    minimum_credits: Optional[float] = FieldInfo(alias="minimumCredits", default=None)
+    """Known request-level minimum charge in credits."""
+
+    quantity_rounding: Optional[Literal["floor", "ceil"]] = FieldInfo(alias="quantityRounding", default=None)
+    """Rounding applied after dividing the billable quantity by `unitsPerCharge`."""
+
+    units_per_charge: Optional[float] = FieldInfo(alias="unitsPerCharge", default=None)
+    """Quantity of the declared unit covered by each `credits` charge; defaults to 1."""
+
+
 class UngroupedEntry(BaseModel):
     """
     A `model` value one endpoint accepts, and whether the organization may request it there.
@@ -80,6 +171,16 @@ class UngroupedEntry(BaseModel):
     value not yet announced is never `gated`. Admission does not cover the checks a
     request meets later at submission, which refuse with their own errors.
     """
+
+    input_schema: Optional[Dict[str, object]] = FieldInfo(alias="inputSchema", default=None)
+    """
+    JSON Schema (draft-2020-12) for the request body accepted by `path` for this
+    `model` value, tailored to the organization’s enabled features. Omitted unless
+    `includeSchema=true` on an `available` advertised entry.
+    """
+
+    price: Optional[UngroupedEntryPrice] = None
+    """Advertised credit pricing for a model on this endpoint."""
 
     reason: Optional[str] = None
     """Why a request for a gated model would be refused."""

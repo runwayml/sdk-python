@@ -101,6 +101,14 @@ __all__ = [
     "Seedance2_5Flash",
     "Seedance2_5FlashPromptImagePromptImage",
     "Seedance2_5FlashReferenceAudio",
+    "Happywan",
+    "HappywanPromptImagePromptImage",
+    "HappywanReferenceAudio",
+    "HappywanReferenceVideo",
+    "HappywanPrime",
+    "HappywanPrimePromptImagePromptImage",
+    "HappywanPrimeReferenceAudio",
+    "HappywanPrimeReferenceVideo",
 ]
 
 
@@ -2253,6 +2261,246 @@ class Seedance2_5FlashReferenceAudio(TypedDict, total=False):
     """
 
 
+class Happywan(TypedDict, total=False):
+    model: Required[Literal["happywan"]]
+
+    prompt_image: Required[
+        Annotated[Union[str, Iterable[HappywanPromptImagePromptImage]], PropertyInfo(alias="promptImage")]
+    ]
+    """An image or array of images.
+
+    A bare image URI is treated as the `first` frame. Use position `first`/`last`
+    for keyframe mode, or omit position for reference images. The two modes cannot
+    be mixed, and keyframe mode cannot be combined with `referenceVideos` or
+    `referenceAudio`.
+    """
+
+    prompt_text: Required[Annotated[str, PropertyInfo(alias="promptText")]]
+    """A text prompt describing the output.
+
+    Refer to inputs as Image 1, Video 1 or Audio 1, numbered in the order you add
+    each type.
+    """
+
+    audio: bool
+    """Whether to generate audio with the video."""
+
+    duration: int
+    """The number of seconds of duration for the output video."""
+
+    ratio: Literal[
+        "992:432",
+        "854:480",
+        "752:560",
+        "640:640",
+        "560:752",
+        "480:854",
+        "1470:630",
+        "1280:720",
+        "1112:834",
+        "960:960",
+        "834:1112",
+        "720:1280",
+        "2206:946",
+        "1920:1080",
+        "1664:1248",
+        "1440:1440",
+        "1248:1664",
+        "1080:1920",
+        "auto_480p",
+        "auto_720p",
+        "auto_1080p",
+    ]
+    """
+    The resolution of the output video, as `<width>:<height>`, or `auto_480p`,
+    `auto_720p` or `auto_1080p` to follow the framing of the inputs at that quality
+    tier.
+    """
+
+    reference_audio: Annotated[Iterable[HappywanReferenceAudio], PropertyInfo(alias="referenceAudio")]
+    """An optional array of audio references, each 2 to 45 seconds long.
+
+    The combined duration across all audio references must not exceed 45 seconds.
+    Not allowed in keyframe mode (a bare `promptImage` string or an array with
+    `position` set).
+    """
+
+    reference_videos: Annotated[Iterable[HappywanReferenceVideo], PropertyInfo(alias="referenceVideos")]
+    """An optional array of video references, each 2 to 45 seconds long.
+
+    The combined duration across all video references must not exceed 45 seconds.
+    See [our docs](/assets/inputs#videos) on video inputs for more information. Not
+    allowed in keyframe mode (a bare `promptImage` string or an array with
+    `position` set).
+    """
+
+
+class HappywanPromptImagePromptImage(TypedDict, total=False):
+    uri: Required[str]
+    """A HTTPS URL, Runway upload URI, or base64 data URI (e.g.
+
+    `data:image/png;base64,...`, up to 5MB) containing an encoded image. See
+    [our docs](/assets/inputs#images) on image inputs for more information.
+    """
+
+    position: Literal["first", "last"]
+    """The position of the image in the output video.
+
+    "first" will use the image as the first frame, "last" as the last frame. Omit
+    for a reference image.
+    """
+
+
+class HappywanReferenceAudio(TypedDict, total=False):
+    """
+    An audio reference allows the model to use the audio as additional context for the output.
+    """
+
+    type: Required[Literal["audio"]]
+
+    uri: Required[str]
+    """A HTTPS URL, Runway upload URI, or base64 data URI (e.g.
+
+    `data:audio/mp3;base64,...`, up to 5MB) containing an encoded audio. See
+    [our docs](/assets/inputs#audio) on audio inputs for more information.
+    """
+
+
+class HappywanReferenceVideo(TypedDict, total=False):
+    """
+    A video reference allows the model to use the video as additional context for the output.
+    """
+
+    type: Required[Literal["video"]]
+
+    uri: Required[str]
+    """A HTTPS URL, Runway upload URI, or base64 data URI (e.g.
+
+    `data:video/mp4;base64,...`, up to 5MB) containing an encoded video. See
+    [our docs](/assets/inputs#videos) on video inputs for more information.
+    """
+
+
+class HappywanPrime(TypedDict, total=False):
+    model: Required[Literal["happywan_prime"]]
+
+    prompt_image: Required[
+        Annotated[Union[str, Iterable[HappywanPrimePromptImagePromptImage]], PropertyInfo(alias="promptImage")]
+    ]
+    """An image or array of images.
+
+    A bare image URI is treated as the `first` frame. Use position `first`/`last`
+    for keyframe mode, or omit position for reference images. The two modes cannot
+    be mixed, and keyframe mode cannot be combined with `referenceVideos` or
+    `referenceAudio`.
+    """
+
+    prompt_text: Required[Annotated[str, PropertyInfo(alias="promptText")]]
+    """A text prompt describing the output.
+
+    Refer to inputs as Image 1, Video 1 or Audio 1, numbered in the order you add
+    each type.
+    """
+
+    audio: bool
+    """Whether to generate audio with the video."""
+
+    duration: int
+    """The number of seconds of duration for the output video."""
+
+    ratio: Literal[
+        "992:432",
+        "854:480",
+        "752:560",
+        "640:640",
+        "560:752",
+        "480:854",
+        "1470:630",
+        "1280:720",
+        "1112:834",
+        "960:960",
+        "834:1112",
+        "720:1280",
+        "2206:946",
+        "1920:1080",
+        "1664:1248",
+        "1440:1440",
+        "1248:1664",
+        "1080:1920",
+        "auto_480p",
+        "auto_720p",
+        "auto_1080p",
+    ]
+    """
+    The resolution of the output video, as `<width>:<height>`, or `auto_480p`,
+    `auto_720p` or `auto_1080p` to follow the framing of the inputs at that quality
+    tier.
+    """
+
+    reference_audio: Annotated[Iterable[HappywanPrimeReferenceAudio], PropertyInfo(alias="referenceAudio")]
+    """An optional array of audio references, each 2 to 45 seconds long.
+
+    The combined duration across all audio references must not exceed 45 seconds.
+    Not allowed in keyframe mode (a bare `promptImage` string or an array with
+    `position` set).
+    """
+
+    reference_videos: Annotated[Iterable[HappywanPrimeReferenceVideo], PropertyInfo(alias="referenceVideos")]
+    """An optional array of video references, each 2 to 45 seconds long.
+
+    The combined duration across all video references must not exceed 45 seconds.
+    See [our docs](/assets/inputs#videos) on video inputs for more information. Not
+    allowed in keyframe mode (a bare `promptImage` string or an array with
+    `position` set).
+    """
+
+
+class HappywanPrimePromptImagePromptImage(TypedDict, total=False):
+    uri: Required[str]
+    """A HTTPS URL, Runway upload URI, or base64 data URI (e.g.
+
+    `data:image/png;base64,...`, up to 5MB) containing an encoded image. See
+    [our docs](/assets/inputs#images) on image inputs for more information.
+    """
+
+    position: Literal["first", "last"]
+    """The position of the image in the output video.
+
+    "first" will use the image as the first frame, "last" as the last frame. Omit
+    for a reference image.
+    """
+
+
+class HappywanPrimeReferenceAudio(TypedDict, total=False):
+    """
+    An audio reference allows the model to use the audio as additional context for the output.
+    """
+
+    type: Required[Literal["audio"]]
+
+    uri: Required[str]
+    """A HTTPS URL, Runway upload URI, or base64 data URI (e.g.
+
+    `data:audio/mp3;base64,...`, up to 5MB) containing an encoded audio. See
+    [our docs](/assets/inputs#audio) on audio inputs for more information.
+    """
+
+
+class HappywanPrimeReferenceVideo(TypedDict, total=False):
+    """
+    A video reference allows the model to use the video as additional context for the output.
+    """
+
+    type: Required[Literal["video"]]
+
+    uri: Required[str]
+    """A HTTPS URL, Runway upload URI, or base64 data URI (e.g.
+
+    `data:video/mp4;base64,...`, up to 5MB) containing an encoded video. See
+    [our docs](/assets/inputs#videos) on video inputs for more information.
+    """
+
+
 ImageToVideoCreateParams: TypeAlias = Union[
     Gen4_5,
     Gen4Turbo,
@@ -2284,4 +2532,6 @@ ImageToVideoCreateParams: TypeAlias = Union[
     Hailuo3Highspeed,
     Hailuo3Lite,
     Seedance2_5Flash,
+    Happywan,
+    HappywanPrime,
 ]

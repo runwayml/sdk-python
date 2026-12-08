@@ -140,7 +140,7 @@ class TestImageToMesh:
             decimation_target=5000,
             remesh=True,
             resolution=512,
-            seed=-9007199254740991,
+            seed=0,
             texture_size=1024,
         )
         assert_matches_type(ImageToMeshCreateResponse, image_to_mesh, path=["response"])
@@ -300,7 +300,7 @@ class TestAsyncImageToMesh:
             decimation_target=5000,
             remesh=True,
             resolution=512,
-            seed=-9007199254740991,
+            seed=0,
             texture_size=1024,
         )
         assert_matches_type(ImageToMeshCreateResponse, image_to_mesh, path=["response"])

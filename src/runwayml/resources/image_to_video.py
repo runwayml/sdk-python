@@ -1713,6 +1713,170 @@ class ImageToVideoResource(SyncAPIResource):
         """
         ...
 
+    @overload
+    def create(
+        self,
+        *,
+        model: Literal["happywan"],
+        prompt_image: Union[str, Iterable[image_to_video_create_params.HappywanPromptImagePromptImage]],
+        prompt_text: str,
+        audio: bool | Omit = omit,
+        duration: int | Omit = omit,
+        ratio: Literal[
+            "992:432",
+            "854:480",
+            "752:560",
+            "640:640",
+            "560:752",
+            "480:854",
+            "1470:630",
+            "1280:720",
+            "1112:834",
+            "960:960",
+            "834:1112",
+            "720:1280",
+            "2206:946",
+            "1920:1080",
+            "1664:1248",
+            "1440:1440",
+            "1248:1664",
+            "1080:1920",
+            "auto_480p",
+            "auto_720p",
+            "auto_1080p",
+        ]
+        | Omit = omit,
+        reference_audio: Iterable[image_to_video_create_params.HappywanReferenceAudio] | Omit = omit,
+        reference_videos: Iterable[image_to_video_create_params.HappywanReferenceVideo] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> ImageToVideoCreateResponse:
+        """
+        This endpoint will start a new task to generate a video from an image.
+
+        Args:
+          prompt_image: An image or array of images. A bare image URI is treated as the `first` frame.
+              Use position `first`/`last` for keyframe mode, or omit position for reference
+              images. The two modes cannot be mixed, and keyframe mode cannot be combined with
+              `referenceVideos` or `referenceAudio`.
+
+          prompt_text: A text prompt describing the output. Refer to inputs as Image 1, Video 1 or
+              Audio 1, numbered in the order you add each type.
+
+          audio: Whether to generate audio with the video.
+
+          duration: The number of seconds of duration for the output video.
+
+          ratio: The resolution of the output video, as `<width>:<height>`, or `auto_480p`,
+              `auto_720p` or `auto_1080p` to follow the framing of the inputs at that quality
+              tier.
+
+          reference_audio: An optional array of audio references, each 2 to 45 seconds long. The combined
+              duration across all audio references must not exceed 45 seconds. Not allowed in
+              keyframe mode (a bare `promptImage` string or an array with `position` set).
+
+          reference_videos: An optional array of video references, each 2 to 45 seconds long. The combined
+              duration across all video references must not exceed 45 seconds. See
+              [our docs](/assets/inputs#videos) on video inputs for more information. Not
+              allowed in keyframe mode (a bare `promptImage` string or an array with
+              `position` set).
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        ...
+
+    @overload
+    def create(
+        self,
+        *,
+        model: Literal["happywan_prime"],
+        prompt_image: Union[str, Iterable[image_to_video_create_params.HappywanPrimePromptImagePromptImage]],
+        prompt_text: str,
+        audio: bool | Omit = omit,
+        duration: int | Omit = omit,
+        ratio: Literal[
+            "992:432",
+            "854:480",
+            "752:560",
+            "640:640",
+            "560:752",
+            "480:854",
+            "1470:630",
+            "1280:720",
+            "1112:834",
+            "960:960",
+            "834:1112",
+            "720:1280",
+            "2206:946",
+            "1920:1080",
+            "1664:1248",
+            "1440:1440",
+            "1248:1664",
+            "1080:1920",
+            "auto_480p",
+            "auto_720p",
+            "auto_1080p",
+        ]
+        | Omit = omit,
+        reference_audio: Iterable[image_to_video_create_params.HappywanPrimeReferenceAudio] | Omit = omit,
+        reference_videos: Iterable[image_to_video_create_params.HappywanPrimeReferenceVideo] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> ImageToVideoCreateResponse:
+        """
+        This endpoint will start a new task to generate a video from an image.
+
+        Args:
+          prompt_image: An image or array of images. A bare image URI is treated as the `first` frame.
+              Use position `first`/`last` for keyframe mode, or omit position for reference
+              images. The two modes cannot be mixed, and keyframe mode cannot be combined with
+              `referenceVideos` or `referenceAudio`.
+
+          prompt_text: A text prompt describing the output. Refer to inputs as Image 1, Video 1 or
+              Audio 1, numbered in the order you add each type.
+
+          audio: Whether to generate audio with the video.
+
+          duration: The number of seconds of duration for the output video.
+
+          ratio: The resolution of the output video, as `<width>:<height>`, or `auto_480p`,
+              `auto_720p` or `auto_1080p` to follow the framing of the inputs at that quality
+              tier.
+
+          reference_audio: An optional array of audio references, each 2 to 45 seconds long. The combined
+              duration across all audio references must not exceed 45 seconds. Not allowed in
+              keyframe mode (a bare `promptImage` string or an array with `position` set).
+
+          reference_videos: An optional array of video references, each 2 to 45 seconds long. The combined
+              duration across all video references must not exceed 45 seconds. See
+              [our docs](/assets/inputs#videos) on video inputs for more information. Not
+              allowed in keyframe mode (a bare `promptImage` string or an array with
+              `position` set).
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        ...
+
     @required_args(
         ["duration", "model", "prompt_image", "prompt_text", "ratio"],
         ["model", "prompt_image", "ratio"],
@@ -1757,7 +1921,9 @@ class ImageToVideoResource(SyncAPIResource):
         | Literal["kling_4_flash"]
         | Literal["hailuo3_highspeed"]
         | Literal["hailuo3_lite"]
-        | Literal["seedance2_5_flash"],
+        | Literal["seedance2_5_flash"]
+        | Literal["happywan"]
+        | Literal["happywan_prime"],
         prompt_image: Union[str, Iterable[image_to_video_create_params.Gen4_5PromptImagePromptImage]]
         | Union[str, Iterable[image_to_video_create_params.Gen4TurboPromptImagePromptImage]]
         | Union[str, Iterable[image_to_video_create_params.Veo3_1PromptImagePromptImage]]
@@ -1784,7 +1950,9 @@ class ImageToVideoResource(SyncAPIResource):
         | Union[str, Iterable[image_to_video_create_params.Kling4FlashPromptImageUnionMember1]]
         | Union[str, Iterable[image_to_video_create_params.Hailuo3HighspeedPromptImageUnionMember1]]
         | Union[str, Iterable[image_to_video_create_params.Hailuo3LitePromptImageUnionMember1]]
-        | Union[str, Iterable[image_to_video_create_params.Seedance2_5FlashPromptImagePromptImage]],
+        | Union[str, Iterable[image_to_video_create_params.Seedance2_5FlashPromptImagePromptImage]]
+        | Union[str, Iterable[image_to_video_create_params.HappywanPromptImagePromptImage]]
+        | Union[str, Iterable[image_to_video_create_params.HappywanPrimePromptImagePromptImage]],
         prompt_text: str | Omit = omit,
         ratio: Literal["1280:720", "720:1280", "1104:832", "960:960", "832:1104", "1584:672"]
         | Literal["1280:720", "720:1280", "1104:832", "832:1104", "960:960", "1584:672"]
@@ -1898,6 +2066,29 @@ class ImageToVideoResource(SyncAPIResource):
             "834:1112",
             "720:1280",
         ]
+        | Literal[
+            "992:432",
+            "854:480",
+            "752:560",
+            "640:640",
+            "560:752",
+            "480:854",
+            "1470:630",
+            "1280:720",
+            "1112:834",
+            "960:960",
+            "834:1112",
+            "720:1280",
+            "2206:946",
+            "1920:1080",
+            "1664:1248",
+            "1440:1440",
+            "1248:1664",
+            "1080:1920",
+            "auto_480p",
+            "auto_720p",
+            "auto_1080p",
+        ]
         | Omit = omit,
         content_moderation: image_to_video_create_params.Gen4_5ContentModeration
         | image_to_video_create_params.Gen4TurboContentModeration
@@ -1947,6 +2138,8 @@ class ImageToVideoResource(SyncAPIResource):
         | Iterable[image_to_video_create_params.Hailuo3HighspeedReferenceAudio]
         | Iterable[image_to_video_create_params.Hailuo3LiteReferenceAudio]
         | Iterable[image_to_video_create_params.Seedance2_5FlashReferenceAudio]
+        | Iterable[image_to_video_create_params.HappywanReferenceAudio]
+        | Iterable[image_to_video_create_params.HappywanPrimeReferenceAudio]
         | Omit = omit,
         resolution: Literal["768p", "2k", "768P", "2K"]
         | Literal["720p", "1080p", "720P", "1080P"]
@@ -1961,6 +2154,8 @@ class ImageToVideoResource(SyncAPIResource):
         | Iterable[image_to_video_create_params.Kling4FlashReferenceVideo]
         | Iterable[image_to_video_create_params.Hailuo3HighspeedReferenceVideo]
         | Iterable[image_to_video_create_params.Hailuo3LiteReferenceVideo]
+        | Iterable[image_to_video_create_params.HappywanReferenceVideo]
+        | Iterable[image_to_video_create_params.HappywanPrimeReferenceVideo]
         | Omit = omit,
         prompt_expansion_mode: Literal["disabled", "balanced", "quality"] | Omit = omit,
         draft: bool | Omit = omit,
@@ -3690,6 +3885,170 @@ class AsyncImageToVideoResource(AsyncAPIResource):
         """
         ...
 
+    @overload
+    async def create(
+        self,
+        *,
+        model: Literal["happywan"],
+        prompt_image: Union[str, Iterable[image_to_video_create_params.HappywanPromptImagePromptImage]],
+        prompt_text: str,
+        audio: bool | Omit = omit,
+        duration: int | Omit = omit,
+        ratio: Literal[
+            "992:432",
+            "854:480",
+            "752:560",
+            "640:640",
+            "560:752",
+            "480:854",
+            "1470:630",
+            "1280:720",
+            "1112:834",
+            "960:960",
+            "834:1112",
+            "720:1280",
+            "2206:946",
+            "1920:1080",
+            "1664:1248",
+            "1440:1440",
+            "1248:1664",
+            "1080:1920",
+            "auto_480p",
+            "auto_720p",
+            "auto_1080p",
+        ]
+        | Omit = omit,
+        reference_audio: Iterable[image_to_video_create_params.HappywanReferenceAudio] | Omit = omit,
+        reference_videos: Iterable[image_to_video_create_params.HappywanReferenceVideo] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> ImageToVideoCreateResponse:
+        """
+        This endpoint will start a new task to generate a video from an image.
+
+        Args:
+          prompt_image: An image or array of images. A bare image URI is treated as the `first` frame.
+              Use position `first`/`last` for keyframe mode, or omit position for reference
+              images. The two modes cannot be mixed, and keyframe mode cannot be combined with
+              `referenceVideos` or `referenceAudio`.
+
+          prompt_text: A text prompt describing the output. Refer to inputs as Image 1, Video 1 or
+              Audio 1, numbered in the order you add each type.
+
+          audio: Whether to generate audio with the video.
+
+          duration: The number of seconds of duration for the output video.
+
+          ratio: The resolution of the output video, as `<width>:<height>`, or `auto_480p`,
+              `auto_720p` or `auto_1080p` to follow the framing of the inputs at that quality
+              tier.
+
+          reference_audio: An optional array of audio references, each 2 to 45 seconds long. The combined
+              duration across all audio references must not exceed 45 seconds. Not allowed in
+              keyframe mode (a bare `promptImage` string or an array with `position` set).
+
+          reference_videos: An optional array of video references, each 2 to 45 seconds long. The combined
+              duration across all video references must not exceed 45 seconds. See
+              [our docs](/assets/inputs#videos) on video inputs for more information. Not
+              allowed in keyframe mode (a bare `promptImage` string or an array with
+              `position` set).
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        ...
+
+    @overload
+    async def create(
+        self,
+        *,
+        model: Literal["happywan_prime"],
+        prompt_image: Union[str, Iterable[image_to_video_create_params.HappywanPrimePromptImagePromptImage]],
+        prompt_text: str,
+        audio: bool | Omit = omit,
+        duration: int | Omit = omit,
+        ratio: Literal[
+            "992:432",
+            "854:480",
+            "752:560",
+            "640:640",
+            "560:752",
+            "480:854",
+            "1470:630",
+            "1280:720",
+            "1112:834",
+            "960:960",
+            "834:1112",
+            "720:1280",
+            "2206:946",
+            "1920:1080",
+            "1664:1248",
+            "1440:1440",
+            "1248:1664",
+            "1080:1920",
+            "auto_480p",
+            "auto_720p",
+            "auto_1080p",
+        ]
+        | Omit = omit,
+        reference_audio: Iterable[image_to_video_create_params.HappywanPrimeReferenceAudio] | Omit = omit,
+        reference_videos: Iterable[image_to_video_create_params.HappywanPrimeReferenceVideo] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> ImageToVideoCreateResponse:
+        """
+        This endpoint will start a new task to generate a video from an image.
+
+        Args:
+          prompt_image: An image or array of images. A bare image URI is treated as the `first` frame.
+              Use position `first`/`last` for keyframe mode, or omit position for reference
+              images. The two modes cannot be mixed, and keyframe mode cannot be combined with
+              `referenceVideos` or `referenceAudio`.
+
+          prompt_text: A text prompt describing the output. Refer to inputs as Image 1, Video 1 or
+              Audio 1, numbered in the order you add each type.
+
+          audio: Whether to generate audio with the video.
+
+          duration: The number of seconds of duration for the output video.
+
+          ratio: The resolution of the output video, as `<width>:<height>`, or `auto_480p`,
+              `auto_720p` or `auto_1080p` to follow the framing of the inputs at that quality
+              tier.
+
+          reference_audio: An optional array of audio references, each 2 to 45 seconds long. The combined
+              duration across all audio references must not exceed 45 seconds. Not allowed in
+              keyframe mode (a bare `promptImage` string or an array with `position` set).
+
+          reference_videos: An optional array of video references, each 2 to 45 seconds long. The combined
+              duration across all video references must not exceed 45 seconds. See
+              [our docs](/assets/inputs#videos) on video inputs for more information. Not
+              allowed in keyframe mode (a bare `promptImage` string or an array with
+              `position` set).
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        ...
+
     @required_args(
         ["duration", "model", "prompt_image", "prompt_text", "ratio"],
         ["model", "prompt_image", "ratio"],
@@ -3734,7 +4093,9 @@ class AsyncImageToVideoResource(AsyncAPIResource):
         | Literal["kling_4_flash"]
         | Literal["hailuo3_highspeed"]
         | Literal["hailuo3_lite"]
-        | Literal["seedance2_5_flash"],
+        | Literal["seedance2_5_flash"]
+        | Literal["happywan"]
+        | Literal["happywan_prime"],
         prompt_image: Union[str, Iterable[image_to_video_create_params.Gen4_5PromptImagePromptImage]]
         | Union[str, Iterable[image_to_video_create_params.Gen4TurboPromptImagePromptImage]]
         | Union[str, Iterable[image_to_video_create_params.Veo3_1PromptImagePromptImage]]
@@ -3761,7 +4122,9 @@ class AsyncImageToVideoResource(AsyncAPIResource):
         | Union[str, Iterable[image_to_video_create_params.Kling4FlashPromptImageUnionMember1]]
         | Union[str, Iterable[image_to_video_create_params.Hailuo3HighspeedPromptImageUnionMember1]]
         | Union[str, Iterable[image_to_video_create_params.Hailuo3LitePromptImageUnionMember1]]
-        | Union[str, Iterable[image_to_video_create_params.Seedance2_5FlashPromptImagePromptImage]],
+        | Union[str, Iterable[image_to_video_create_params.Seedance2_5FlashPromptImagePromptImage]]
+        | Union[str, Iterable[image_to_video_create_params.HappywanPromptImagePromptImage]]
+        | Union[str, Iterable[image_to_video_create_params.HappywanPrimePromptImagePromptImage]],
         prompt_text: str | Omit = omit,
         ratio: Literal["1280:720", "720:1280", "1104:832", "960:960", "832:1104", "1584:672"]
         | Literal["1280:720", "720:1280", "1104:832", "832:1104", "960:960", "1584:672"]
@@ -3875,6 +4238,29 @@ class AsyncImageToVideoResource(AsyncAPIResource):
             "834:1112",
             "720:1280",
         ]
+        | Literal[
+            "992:432",
+            "854:480",
+            "752:560",
+            "640:640",
+            "560:752",
+            "480:854",
+            "1470:630",
+            "1280:720",
+            "1112:834",
+            "960:960",
+            "834:1112",
+            "720:1280",
+            "2206:946",
+            "1920:1080",
+            "1664:1248",
+            "1440:1440",
+            "1248:1664",
+            "1080:1920",
+            "auto_480p",
+            "auto_720p",
+            "auto_1080p",
+        ]
         | Omit = omit,
         content_moderation: image_to_video_create_params.Gen4_5ContentModeration
         | image_to_video_create_params.Gen4TurboContentModeration
@@ -3924,6 +4310,8 @@ class AsyncImageToVideoResource(AsyncAPIResource):
         | Iterable[image_to_video_create_params.Hailuo3HighspeedReferenceAudio]
         | Iterable[image_to_video_create_params.Hailuo3LiteReferenceAudio]
         | Iterable[image_to_video_create_params.Seedance2_5FlashReferenceAudio]
+        | Iterable[image_to_video_create_params.HappywanReferenceAudio]
+        | Iterable[image_to_video_create_params.HappywanPrimeReferenceAudio]
         | Omit = omit,
         resolution: Literal["768p", "2k", "768P", "2K"]
         | Literal["720p", "1080p", "720P", "1080P"]
@@ -3938,6 +4326,8 @@ class AsyncImageToVideoResource(AsyncAPIResource):
         | Iterable[image_to_video_create_params.Kling4FlashReferenceVideo]
         | Iterable[image_to_video_create_params.Hailuo3HighspeedReferenceVideo]
         | Iterable[image_to_video_create_params.Hailuo3LiteReferenceVideo]
+        | Iterable[image_to_video_create_params.HappywanReferenceVideo]
+        | Iterable[image_to_video_create_params.HappywanPrimeReferenceVideo]
         | Omit = omit,
         prompt_expansion_mode: Literal["disabled", "balanced", "quality"] | Omit = omit,
         draft: bool | Omit = omit,

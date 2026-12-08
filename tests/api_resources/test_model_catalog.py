@@ -23,6 +23,16 @@ class TestModelCatalog:
         assert_matches_type(ModelCatalogListResponse, model_catalog, path=["response"])
 
     @parametrize
+    def test_method_list_with_all_params(self, client: RunwayML) -> None:
+        model_catalog = client.model_catalog.list(
+            endpoint="x",
+            include_price="true",
+            include_schema="true",
+            model="x",
+        )
+        assert_matches_type(ModelCatalogListResponse, model_catalog, path=["response"])
+
+    @parametrize
     def test_raw_response_list(self, client: RunwayML) -> None:
         response = client.model_catalog.with_raw_response.list()
 
@@ -51,6 +61,16 @@ class TestAsyncModelCatalog:
     @parametrize
     async def test_method_list(self, async_client: AsyncRunwayML) -> None:
         model_catalog = await async_client.model_catalog.list()
+        assert_matches_type(ModelCatalogListResponse, model_catalog, path=["response"])
+
+    @parametrize
+    async def test_method_list_with_all_params(self, async_client: AsyncRunwayML) -> None:
+        model_catalog = await async_client.model_catalog.list(
+            endpoint="x",
+            include_price="true",
+            include_schema="true",
+            model="x",
+        )
         assert_matches_type(ModelCatalogListResponse, model_catalog, path=["response"])
 
     @parametrize
