@@ -1,5 +1,34 @@
 # Changelog
 
+## [5.32.0](https://github.com/runwayml/sdk-python/compare/v5.31.0...v5.32.0) (2026-12-08)
+
+
+### Features
+
+* add `data.metadata.Ad sync batch ID`, `data.metadata.Reactivated`, and `action` values `AppStudioConnectorRunOpened` to `organization.webapp.audit_logs.list()` responses ([dfdafe1](https://github.com/runwayml/sdk-python/commit/dfdafe1c563e99d4958d4237e3a30363eec26f4e))
+* add `endpoint`, `include_price`, `include_schema`, and `model` to `model_catalog.list()` ([dfdafe1](https://github.com/runwayml/sdk-python/commit/dfdafe1c563e99d4958d4237e3a30363eec26f4e))
+* add `metadata.Ad sync batch ID`, `metadata.Reactivated`, and `action` values `AppStudioConnectorRunOpened` to `organization.webapp.audit_logs.retrieve()` responses ([dfdafe1](https://github.com/runwayml/sdk-python/commit/dfdafe1c563e99d4958d4237e3a30363eec26f4e))
+* add `models.entries.input_schema`, `models.entries.price`, `ungrouped_entries.input_schema`, and `ungrouped_entries.price` to `model_catalog.list()` responses ([dfdafe1](https://github.com/runwayml/sdk-python/commit/dfdafe1c563e99d4958d4237e3a30363eec26f4e))
+* add HappyWan (`happywan`) model to image-to-video, text-to-video, and video-to-video ([dfdafe1](https://github.com/runwayml/sdk-python/commit/dfdafe1c563e99d4958d4237e3a30363eec26f4e))
+* add HappyWan and HappyWan Prime models ([dfdafe1](https://github.com/runwayml/sdk-python/commit/dfdafe1c563e99d4958d4237e3a30363eec26f4e))
+* add HappyWan Prime (`happywan_prime`) model to image-to-video, text-to-video, and video-to-video ([dfdafe1](https://github.com/runwayml/sdk-python/commit/dfdafe1c563e99d4958d4237e3a30363eec26f4e))
+* add models `happywan`, `happywan_prime`, and `seed_audio_1_5` to `organization.retrieve()` and `organization.retrieve_usage()` responses ([dfdafe1](https://github.com/runwayml/sdk-python/commit/dfdafe1c563e99d4958d4237e3a30363eec26f4e))
+
+
+### Bug Fixes
+
+* **client:** stop waiting on cancelled tasks in the sync wait_for_task_output() ([961f831](https://github.com/runwayml/sdk-python/commit/961f83172e85272867badefe1f93c56b4f553cfb))
+* **client:** wait 30 minutes by default in wait_for_task_output() and say the task is still running on timeout ([38d55fa](https://github.com/runwayml/sdk-python/commit/38d55fa3ab9502f7eddaa1986bb3db9f173b799d))
+* **client:** wait 30 minutes by default in wait_for_task_output() and say the task is still running on timeout ([551e295](https://github.com/runwayml/sdk-python/commit/551e29511a8df028e7c2602f1481f0a63593fd52))
+* remove `ads` from `tasks.retrieve()` responses ([dfdafe1](https://github.com/runwayml/sdk-python/commit/dfdafe1c563e99d4958d4237e3a30363eec26f4e))
+* **uploads:** retry the storage upload and raise SDK errors in create_ephemeral ([75dbe96](https://github.com/runwayml/sdk-python/commit/75dbe965ce15ae3162205f650c28fe157d91e5fa))
+* **uploads:** retry the storage upload and raise SDK errors in create_ephemeral ([0d2fbf6](https://github.com/runwayml/sdk-python/commit/0d2fbf6a73588d21338d3a20ff3825e9fe39080a))
+
+
+### Refactors
+
+* **uploads:** move storage upload retry logic into lib/ ([c9829d6](https://github.com/runwayml/sdk-python/commit/c9829d6317ab90af14f5b80e6185b7ea552f85dd))
+
 ## [5.31.0](https://github.com/runwayml/sdk-python/compare/v5.30.0...v5.31.0) (2026-12-04)
 
 
