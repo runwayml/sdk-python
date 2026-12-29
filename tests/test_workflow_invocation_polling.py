@@ -105,7 +105,7 @@ class TestSyncWorkflowInvocationPolling:
 
         assert exc_info.value.invocation_details.status == "CANCELLED"
 
-    @patch("runwayml.lib.polling.time.time")
+    @patch("runwayml.lib.polling.time.monotonic")
     @patch("runwayml.lib.polling.time.sleep", return_value=None)
     def test_raises_on_timeout(self, _mock_sleep: MagicMock, mock_time: MagicMock) -> None:
         mock_time.side_effect = [0.0, 700.0]
