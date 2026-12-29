@@ -90,7 +90,7 @@ def create_waitable_resource(base_class: Type[T], client: "RunwayML") -> Type[Ne
         id: str
 
         def wait_for_task_output(self, timeout: Union[float, None] = DEFAULT_TIMEOUT) -> TaskRetrieveResponse:
-            start_time = time.time()
+            start_time = time.monotonic()
             while True:
                 time.sleep(POLL_TIME + random.random() * POLL_JITTER - POLL_JITTER / 2)
                 task_details = client.tasks.retrieve(self.id)
@@ -98,7 +98,7 @@ def create_waitable_resource(base_class: Type[T], client: "RunwayML") -> Type[Ne
                     return task_details
                 if task_details.status == "FAILED" or task_details.status == "CANCELLED":
                     raise TaskFailedError(task_details)
-                if timeout is not None and time.time() - start_time > timeout:
+                if timeout is not None and time.monotonic() - start_time > timeout:
                     raise TaskTimeoutError(task_details, timeout)
 
     WithClient.__name__ = base_class.__name__
@@ -235,7 +235,7 @@ def _make_sync_wait_for_task_output(
     def wait_for_task_output(
         self: "AwaitableTaskResponseMixin", timeout: Union[float, None] = DEFAULT_TIMEOUT
     ) -> TaskRetrieveResponse:
-        start_time = time.time()
+        start_time = time.monotonic()
         while True:
             time.sleep(POLL_TIME + random.random() * POLL_JITTER - POLL_JITTER / 2)
             task_details = client.tasks.retrieve(self.id)  # type: ignore[attr-defined]
@@ -243,7 +243,7 @@ def _make_sync_wait_for_task_output(
                 return task_details
             if task_details.status == "FAILED" or task_details.status == "CANCELLED":
                 raise TaskFailedError(task_details)
-            if timeout is not None and time.time() - start_time > timeout:
+            if timeout is not None and time.monotonic() - start_time > timeout:
                 raise TaskTimeoutError(task_details, timeout)
 
     return wait_for_task_output
@@ -422,7 +422,7 @@ def _make_sync_wait_for_workflow_invocation_output(
     def wait_for_task_output(
         self: "AwaitableWorkflowInvocationResponseMixin", timeout: Union[float, None] = DEFAULT_TIMEOUT
     ) -> WorkflowInvocationRetrieveResponse:
-        start_time = time.time()
+        start_time = time.monotonic()
         while True:
             time.sleep(POLL_TIME + random.random() * POLL_JITTER - POLL_JITTER / 2)
             details = client.workflow_invocations.retrieve(self.id)  # type: ignore[attr-defined]
@@ -430,7 +430,7 @@ def _make_sync_wait_for_workflow_invocation_output(
                 return details
             if details.status == "FAILED" or details.status == "CANCELLED":
                 raise WorkflowInvocationFailedError(details)
-            if timeout is not None and time.time() - start_time > timeout:
+            if timeout is not None and time.monotonic() - start_time > timeout:
                 raise WorkflowInvocationTimeoutError(details, timeout)
 
     return wait_for_task_output

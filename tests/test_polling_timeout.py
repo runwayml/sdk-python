@@ -37,15 +37,22 @@ def _handler(task: dict[str, Any]) -> Any:
 class FakeClock:
     """Stands in for the `time` / `anyio` modules in polling, so sleeping advances a fake clock."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, wall_clock_jump: float = 0.0) -> None:
         self.now: float = 0.0
+        self.previous = 0.0
+        self.wall_clock_jump = wall_clock_jump
 
-    def time(self) -> float:
+    def monotonic(self) -> float:
         return self.now
 
-    current_time = time
+    current_time = monotonic
+
+    def time(self) -> float:
+        # Simulate a system clock correction during the first poll.
+        return self.now + (self.wall_clock_jump if self.now else 0.0)
 
     def sleep(self, seconds: float) -> None:
+        self.previous = self.now
         self.now += seconds
 
 
@@ -56,6 +63,28 @@ class AsyncFakeClock(FakeClock):
 
 def _create_task(client: RunwayML) -> Any:
     return client.video_to_audio.create(duration=5, model="mirelo_sfx_2_0", video_uri="https://example.com/video.mp4")
+
+
+@pytest.mark.parametrize("wall_clock_jump", [-120.0, 120.0])
+@pytest.mark.parametrize("source", ["create", "retrieve", "workflow"])
+def test_sync_timeout_ignores_wall_clock_changes(source: str, wall_clock_jump: float) -> None:
+    clock = FakeClock(wall_clock_jump=wall_clock_jump)
+    with RunwayML(
+        api_key="test", http_client=httpx.Client(transport=httpx.MockTransport(_handler(RUNNING_TASK)))
+    ) as client:
+        if source == "create":
+            response = _create_task(client)
+        elif source == "retrieve":
+            response = client.tasks.retrieve("task-1")
+        else:
+            response = client.workflow_invocations.retrieve("task-1")
+
+        error = WorkflowInvocationTimeoutError if source == "workflow" else TaskTimeoutError
+        with patch("runwayml.lib.polling.time", clock), pytest.raises(error):
+            response.wait_for_task_output(timeout=30)
+
+    # Stop on the first poll past the timeout, regardless of the random jitter.
+    assert clock.previous <= 30 < clock.now
 
 
 def test_waits_30_minutes_by_default() -> None:
