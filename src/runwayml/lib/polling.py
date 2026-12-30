@@ -1,12 +1,15 @@
 import time
+import types
 import random
-from typing import TYPE_CHECKING, Type, Union, TypeVar, Callable, Annotated, Coroutine, cast
+from typing import TYPE_CHECKING, Any, Type, Union, TypeVar, Callable, Annotated, Coroutine, cast
 from typing_extensions import ParamSpec, TypeAlias
 
 import anyio
+from pydantic import PrivateAttr
 
 from runwayml._utils import PropertyInfo
 
+from .._compat import PYDANTIC_V1
 from .._models import BaseModel
 from ..types.task_retrieve_response import (
     Failed,
@@ -40,8 +43,23 @@ DEFAULT_TIMEOUT = 60 * 30  # 30 minutes: long video generations can exceed 10
 _IN_PROGRESS_STATUSES = ("THROTTLED", "PENDING", "RUNNING")
 
 
-class AwaitableTaskResponseMixin:
-    def wait_for_task_output(self, timeout: Union[float, None] = DEFAULT_TIMEOUT) -> TaskRetrieveResponse:  # type: ignore[empty-body]
+class _WaitableResponse(BaseModel):
+    # Pydantic v1 serializes ordinary instance attributes, including bound methods.
+    _wait: Callable[..., Any] = PrivateAttr()
+
+
+def _bind_wait_method(response: T, wait: Callable[..., Any]) -> T:
+    if PYDANTIC_V1 and isinstance(response, _WaitableResponse):
+        response._wait = wait
+    else:
+        # Pydantic v2 already excludes methods, and loosely parsed responses may
+        # lack private attribute storage. Keep the original binding for these and plain models.
+        response.wait_for_task_output = types.MethodType(wait, response)  # type: ignore[attr-defined]
+    return response
+
+
+class AwaitableTaskResponseMixin(_WaitableResponse):
+    def wait_for_task_output(self, timeout: Union[float, None] = DEFAULT_TIMEOUT) -> TaskRetrieveResponse:
         """
         When called, this will block until the task is complete.
 
@@ -55,15 +73,15 @@ class AwaitableTaskResponseMixin:
         Returns:
           The task details, equivalent to calling `client.tasks.retrieve(task_id)`.
         """
-        ...
+        return cast(TaskRetrieveResponse, self._wait(self, timeout))
 
 
-class NewTaskCreatedResponse(AwaitableTaskResponseMixin, BaseModel):
+class NewTaskCreatedResponse(AwaitableTaskResponseMixin):
     id: str
 
 
-class AsyncAwaitableTaskResponseMixin:
-    async def wait_for_task_output(self, timeout: Union[float, None] = DEFAULT_TIMEOUT) -> TaskRetrieveResponse:  # type: ignore[empty-body]
+class AsyncAwaitableTaskResponseMixin(_WaitableResponse):
+    async def wait_for_task_output(self, timeout: Union[float, None] = DEFAULT_TIMEOUT) -> TaskRetrieveResponse:
         """
         When called, this will wait until the task is complete.
 
@@ -78,10 +96,10 @@ class AsyncAwaitableTaskResponseMixin:
         Returns:
           The task details, equivalent to awaiting `client.tasks.retrieve(task_id)`.
         """
-        ...
+        return cast(TaskRetrieveResponse, await self._wait(self, timeout))
 
 
-class AsyncNewTaskCreatedResponse(AsyncAwaitableTaskResponseMixin, BaseModel):
+class AsyncNewTaskCreatedResponse(AsyncAwaitableTaskResponseMixin):
     id: str
 
 
@@ -251,10 +269,7 @@ def _make_sync_wait_for_task_output(
 
 def inject_sync_wait_method(client: "RunwayML", response: T) -> T:
     """Inject the wait_for_task_output method onto the response instance."""
-    import types
-
-    response.wait_for_task_output = types.MethodType(_make_sync_wait_for_task_output(client), response)  # type: ignore[attr-defined]
-    return response
+    return _bind_wait_method(response, _make_sync_wait_for_task_output(client))
 
 
 def _make_async_wait_for_task_output(
@@ -281,10 +296,7 @@ def _make_async_wait_for_task_output(
 
 def inject_async_wait_method(client: "AsyncRunwayML", response: T) -> T:
     """Inject the async wait_for_task_output method onto the response instance."""
-    import types
-
-    response.wait_for_task_output = types.MethodType(_make_async_wait_for_task_output(client), response)  # type: ignore[attr-defined]
-    return response
+    return _bind_wait_method(response, _make_async_wait_for_task_output(client))
 
 
 # ---------------------------------------------------------------------------
@@ -292,8 +304,8 @@ def inject_async_wait_method(client: "AsyncRunwayML", response: T) -> T:
 # ---------------------------------------------------------------------------
 
 
-class AwaitableWorkflowInvocationResponseMixin:
-    def wait_for_task_output(self, timeout: Union[float, None] = DEFAULT_TIMEOUT) -> WorkflowInvocationRetrieveResponse:  # type: ignore[empty-body]
+class AwaitableWorkflowInvocationResponseMixin(_WaitableResponse):
+    def wait_for_task_output(self, timeout: Union[float, None] = DEFAULT_TIMEOUT) -> WorkflowInvocationRetrieveResponse:
         """
         When called, this will block until the workflow invocation is complete.
 
@@ -310,11 +322,11 @@ class AwaitableWorkflowInvocationResponseMixin:
           The workflow invocation details, equivalent to calling
           `client.workflow_invocations.retrieve(id)`.
         """
-        ...
+        return cast(WorkflowInvocationRetrieveResponse, self._wait(self, timeout))
 
 
-class AsyncAwaitableWorkflowInvocationResponseMixin:
-    async def wait_for_task_output(  # type: ignore[empty-body]
+class AsyncAwaitableWorkflowInvocationResponseMixin(_WaitableResponse):
+    async def wait_for_task_output(
         self, timeout: Union[float, None] = DEFAULT_TIMEOUT
     ) -> WorkflowInvocationRetrieveResponse:
         """
@@ -334,7 +346,7 @@ class AsyncAwaitableWorkflowInvocationResponseMixin:
           The workflow invocation details, equivalent to awaiting
           `client.workflow_invocations.retrieve(id)`.
         """
-        ...
+        return cast(WorkflowInvocationRetrieveResponse, await self._wait(self, timeout))
 
 
 class AwaitableWIPending(AwaitableWorkflowInvocationResponseMixin, WIPending): ...
@@ -437,12 +449,7 @@ def _make_sync_wait_for_workflow_invocation_output(
 
 
 def inject_sync_workflow_invocation_wait_method(client: "RunwayML", response: T) -> T:
-    import types
-
-    response.wait_for_task_output = types.MethodType(  # type: ignore[attr-defined]
-        _make_sync_wait_for_workflow_invocation_output(client), response
-    )
-    return response
+    return _bind_wait_method(response, _make_sync_wait_for_workflow_invocation_output(client))
 
 
 def _make_async_wait_for_workflow_invocation_output(
@@ -469,9 +476,4 @@ def _make_async_wait_for_workflow_invocation_output(
 
 
 def inject_async_workflow_invocation_wait_method(client: "AsyncRunwayML", response: T) -> T:
-    import types
-
-    response.wait_for_task_output = types.MethodType(  # type: ignore[attr-defined]
-        _make_async_wait_for_workflow_invocation_output(client), response
-    )
-    return response
+    return _bind_wait_method(response, _make_async_wait_for_workflow_invocation_output(client))
